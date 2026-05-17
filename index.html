@@ -10,2744 +10,794 @@
 <title>COLLECTORY</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Barlow:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-/* ── Reset & Root ── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  --black: #0A0A0A;
-  --white: #FFFFFF;
-  --yellow: #FFE500;
-  --gray: #F0F0F0;
-  --gray-mid: #D0D0D0;
-  --gray-dark: #7A7A7A;
-  --cd: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
-  --body: 'Barlow', 'Helvetica Neue', Arial, sans-serif;
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0A0A0A}
+:root{
+  --black:#0A0A0A;--white:#fff;--yellow:#FFE500;
+  --gray:#F0F0F0;--gray-mid:#D0D0D0;--gray-dk:#7A7A7A;
+  --cd:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
+  --bd:'Barlow','Helvetica Neue',Arial,sans-serif;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
 }
-html, body { height: 100%; background: var(--black); }
-body {
-  font-family: var(--body);
-  color: var(--black);
-  display: flex;
-  flex-direction: column;
-  max-width: 480px;
-  margin: 0 auto;
-  background: var(--white);
-  height: 100dvh;
-  overflow: hidden;
-  position: relative;
+#app{
+  position:relative;display:flex;flex-direction:column;
+  width:100%;max-width:480px;height:100dvh;
+  margin:0 auto;background:var(--white);overflow:hidden;
+  font-family:var(--bd);color:var(--black);
 }
+/* Topbar */
+.topbar{background:var(--black);padding-top:var(--st);flex-shrink:0;display:flex;align-items:stretch;height:calc(48px + var(--st));border-bottom:2px solid var(--black);z-index:10;position:relative}
+.tb-logo{font-family:var(--cd);font-size:15px;font-weight:900;color:var(--white);letter-spacing:.2em;text-transform:uppercase;padding:0 14px;display:flex;align-items:center;border-right:1px solid #2a2a2a;flex-shrink:0;white-space:nowrap}
+.tb-col{flex:1;min-width:0;font-family:var(--cd);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--yellow);padding:0 12px;display:flex;align-items:center;gap:5px;cursor:pointer;overflow:hidden}
+.tb-col span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-add{background:var(--yellow);border:none;padding:0 14px;cursor:pointer;font-family:var(--cd);font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--black);display:flex;align-items:center;gap:5px;flex-shrink:0}
+.tb-add:active{background:#FFD000}
+/* Tabbar */
+.tabbar{background:var(--black);display:flex;border-bottom:2px solid var(--black);flex-shrink:0}
+.tab-btn{flex:1;font-family:var(--cd);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#666;padding:10px 0;border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;display:flex;align-items:center;justify-content:center;gap:4px}
+.tab-btn.active{color:var(--yellow);border-bottom-color:var(--yellow)}
+/* Hero */
+.hero{background:var(--yellow);padding:10px 16px;border-bottom:2px solid var(--black);flex-shrink:0;display:flex;align-items:baseline;justify-content:space-between}
+.hero-t{font-family:var(--cd);font-size:24px;font-weight:900;text-transform:uppercase;color:var(--black);line-height:1}
+.hero-c{font-family:var(--cd);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--black);opacity:.55}
+/* Main */
+.main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* Card grid */
+.card-grid{display:grid;grid-template-columns:repeat(2,1fr);border-left:1px solid var(--black)}
+.c-card{border-right:1px solid var(--black);border-bottom:1px solid var(--black);background:var(--white);cursor:pointer;position:relative}
+.c-card:active{background:var(--gray)}
+.c-img-ph{width:100%;height:110px;display:flex;align-items:center;justify-content:center;font-size:34px;font-family:sans-serif;border-bottom:1px solid var(--black)}
+.c-img{width:100%;height:110px;object-fit:cover;display:block;border-bottom:1px solid var(--black)}
+.c-body{padding:9px 11px 11px}
+.c-date{font-family:var(--cd);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-dk);margin-bottom:3px}
+.c-msg{font-size:12px;color:var(--black);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c-loc{font-size:10px;color:var(--gray-dk);margin-top:5px;display:flex;align-items:center;gap:3px}
+.c-tag{display:inline-block;font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:var(--yellow);color:var(--black);padding:1px 6px;margin-top:4px}
+.c-dl{position:absolute;top:6px;right:6px;width:28px;height:28px;background:rgba(0,0,0,.6);border:none;color:var(--yellow);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.c-dl:active{background:var(--yellow);color:var(--black)}
+/* Calendar */
+.cal-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--black)}
+.cal-mo{font-family:var(--cd);font-size:20px;font-weight:900;text-transform:uppercase}
+.cal-navs{display:flex}
+.cal-nav{width:30px;height:30px;border:1px solid var(--black);background:transparent;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cal-nav:active{background:var(--yellow)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);border-left:1px solid var(--black);border-top:1px solid var(--black)}
+.cal-dl{text-align:center;font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--gray-dk);padding:5px 0;border-right:1px solid var(--black);border-bottom:1px solid var(--black);background:var(--gray)}
+.cal-cell{min-height:58px;background:var(--white);border-right:1px solid var(--black);border-bottom:1px solid var(--black);padding:4px;cursor:default}
+.cal-cell.has-it{cursor:pointer}
+.cal-cell.has-it:active{background:var(--gray)}
+.cal-cell.other{background:var(--gray);opacity:.4}
+.cal-cell.today{background:var(--yellow)}
+.cal-dn{font-family:var(--cd);font-size:10px;font-weight:700;color:var(--gray-dk);margin-bottom:2px}
+.cal-ph{width:100%;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;font-family:sans-serif;border:1px solid var(--black)}
+.cal-ci{width:100%;height:32px;object-fit:cover;display:block;border:1px solid var(--black)}
+/* Stats */
+.stats-top{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid var(--black)}
+.stat-box{padding:14px;border-right:1px solid var(--black);border-bottom:1px solid var(--black)}
+.stat-box:nth-child(2n){border-right:none}
+.stat-lbl{font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--gray-dk);margin-bottom:4px}
+.stat-val{font-family:var(--cd);font-size:26px;font-weight:900;color:var(--black);line-height:1}
+.stat-sub{font-size:10px;color:var(--gray-dk);margin-top:2px}
+.chart-block{padding:14px;border-bottom:1px solid var(--black)}
+.chart-hd{font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--black);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--black)}
+.bar-row{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.bar-lbl{font-family:var(--cd);font-size:10px;font-weight:700;color:var(--black);width:46px;text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:8px;background:var(--gray);border:1px solid var(--black)}
+.bar-fill{height:100%;background:var(--yellow)}
+.bar-n{font-family:var(--cd);font-size:10px;font-weight:700;color:var(--gray-dk);min-width:16px}
+/* Bot nav */
+.bot-wrap{background:var(--black);border-top:2px solid var(--black);padding-bottom:var(--sb);flex-shrink:0;display:flex}
+.bot-nav{flex:1;display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.bot-nav::-webkit-scrollbar{display:none}
+.bnav-btn{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 14px;cursor:pointer;border:none;background:transparent;border-right:1px solid #1a1a1a;min-width:60px;position:relative}
+.bnav-btn.active::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--yellow)}
+.bnav-em{font-size:18px;line-height:1;font-family:sans-serif}
+.bnav-lbl{font-family:var(--cd);font-size:8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58px}
+.bnav-btn.active .bnav-lbl{color:var(--yellow)}
+.bot-icon-btn{flex-shrink:0;width:44px;display:flex;align-items:center;justify-content:center;border:none;border-left:1px solid #222;background:transparent;color:#555;font-size:18px;cursor:pointer}
+.bot-icon-btn:first-of-type{border-left:none;border-right:1px solid #1a1a1a}
+.bot-icon-btn:active{color:var(--yellow)}
+/* FAB */
+.fab{position:absolute;bottom:calc(52px + var(--sb) + 14px);right:14px;width:48px;height:48px;background:var(--yellow);border:2px solid var(--black);box-shadow:3px 3px 0 var(--black);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;z-index:8}
+.fab:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--black)}
+/* Empty */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:52px 24px;gap:12px;text-align:center;min-height:200px}
+.empty-em{font-size:52px;font-family:sans-serif}
+.empty-txt{font-family:var(--cd);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-dk);line-height:1.6}
+/* Toast */
+.toast{position:absolute;bottom:calc(52px + var(--sb) + 16px);left:50%;transform:translateX(-50%);background:var(--black);color:var(--yellow);font-family:var(--cd);font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:9px 18px;border:2px solid var(--yellow);opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;z-index:80}
+.toast.show{opacity:1}
+/* Install banner */
+.inst-banner{background:var(--yellow);border-bottom:2px solid var(--black);padding:8px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.inst-txt{font-family:var(--cd);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--black);flex:1;line-height:1.3}
+.inst-btn{font-family:var(--cd);font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:var(--black);color:var(--yellow);border:none;padding:6px 12px;cursor:pointer;flex-shrink:0}
 
-/* ── Topbar ── */
-.topbar {
-  background: var(--black);
-  padding-top: var(--safe-top);
-  flex-shrink: 0;
-  border-bottom: 2px solid var(--black);
-  z-index: 100;
-}
-.topbar-inner {
-  display: flex;
-  align-items: stretch;
-  height: 48px;
-}
-.tb-logo {
-  font-family: var(--cd);
-  font-size: 15px;
-  font-weight: 900;
-  color: var(--white);
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  border-right: 1px solid #2a2a2a;
-  flex-shrink: 0;
-}
-.tb-col-name {
-  flex: 1;
-  font-family: var(--cd);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--yellow);
-  padding: 0 14px;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-.tb-add-btn {
-  background: var(--yellow);
-  border: none;
-  padding: 0 16px;
-  cursor: pointer;
-  font-family: var(--cd);
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--black);
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-.tb-add-btn:active { background: #FFD000; }
-
-/* ── Tab bar ── */
-.tabbar {
-  background: var(--black);
-  display: flex;
-  border-bottom: 2px solid var(--black);
-  flex-shrink: 0;
-}
-.tab-btn {
-  flex: 1;
-  font-family: var(--cd);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: #666;
-  padding: 10px 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-}
-.tab-btn.active { color: var(--yellow); border-bottom-color: var(--yellow); }
-
-/* ── Hero strip ── */
-.hero {
-  background: var(--yellow);
-  padding: 10px 16px;
-  border-bottom: 2px solid var(--black);
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-shrink: 0;
-}
-.hero-title {
-  font-family: var(--cd);
-  font-size: 26px;
-  font-weight: 900;
-  text-transform: uppercase;
-  color: var(--black);
-  line-height: 1;
-}
-.hero-count {
-  font-family: var(--cd);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--black);
-  opacity: .6;
-}
-
-/* ── Main content ── */
-.main-content {
-  flex: 1;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  position: relative;
-}
-
-/* ── Card grid ── */
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0;
-  border-left: 1px solid var(--black);
-}
-.coll-card {
-  border-right: 1px solid var(--black);
-  border-bottom: 1px solid var(--black);
-  background: var(--white);
-  position: relative;
-  cursor: pointer;
-}
-.coll-card:active { background: var(--gray); }
-.card-img-ph {
-  width: 100%;
-  height: 110px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 36px;
-  border-bottom: 1px solid var(--black);
-}
-.c-img {
-  width: 100%;
-  height: 110px;
-  object-fit: cover;
-  display: block;
-  border-bottom: 1px solid var(--black);
-}
-.card-body { padding: 9px 11px 11px; }
-.card-date {
-  font-family: var(--cd);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--gray-dark);
-  margin-bottom: 4px;
-}
-.card-msg {
-  font-size: 11px;
-  color: var(--black);
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.card-loc {
-  font-size: 10px;
-  color: var(--gray-dark);
-  margin-top: 5px;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-.card-tag {
-  display: inline-block;
-  font-family: var(--cd);
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  background: var(--yellow);
-  color: var(--black);
-  padding: 1px 6px;
-  margin-top: 5px;
-}
-.card-dl-btn {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 30px;
-  height: 30px;
-  background: rgba(10,10,10,.75);
-  border: none;
-  color: var(--yellow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  cursor: pointer;
-  border-radius: 2px;
-}
-.card-dl-btn:active { background: var(--yellow); color: var(--black); }
-
-/* ── Calendar ── */
-.cal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--black);
-}
-.cal-month {
-  font-family: var(--cd);
-  font-size: 20px;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: .04em;
-}
-.cal-navs { display: flex; gap: 0; }
-.cal-nav {
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--black);
-  background: transparent;
-  font-size: 16px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.cal-nav:active { background: var(--yellow); }
-.cal-grid-wrap {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  border-left: 1px solid var(--black);
-  border-top: 1px solid var(--black);
-}
-.cal-dl {
-  text-align: center;
-  font-family: var(--cd);
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--gray-dark);
-  padding: 5px 0;
-  border-right: 1px solid var(--black);
-  border-bottom: 1px solid var(--black);
-  background: var(--gray);
-}
-.cal-cell {
-  min-height: 60px;
-  background: var(--white);
-  border-right: 1px solid var(--black);
-  border-bottom: 1px solid var(--black);
-  padding: 4px;
-  cursor: pointer;
-}
-.cal-cell.other { background: var(--gray); opacity: .4; }
-.cal-cell.today-cell { background: var(--yellow); }
-.cal-cell:active { background: #f5f5f5; }
-.cal-date-n {
-  font-family: var(--cd);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--gray-dark);
-  margin-bottom: 2px;
-}
-.cal-ph {
-  width: 100%;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  border: 1px solid var(--black);
-}
-.cal-ci {
-  width: 100%;
-  height: 32px;
-  object-fit: cover;
-  display: block;
-  border: 1px solid var(--black);
-}
-
-/* ── Stats ── */
-.stats-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  border-bottom: 2px solid var(--black);
-}
-.stat-box { padding: 14px; border-right: 1px solid var(--black); border-bottom: 1px solid var(--black); }
-.stat-box:nth-child(2n) { border-right: none; }
-.stat-lbl {
-  font-family: var(--cd);
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--gray-dark);
-  margin-bottom: 5px;
-}
-.stat-num {
-  font-family: var(--cd);
-  font-size: 28px;
-  font-weight: 900;
-  color: var(--black);
-  line-height: 1;
-}
-.stat-sub { font-size: 10px; color: var(--gray-dark); margin-top: 2px; }
-.chart-block { padding: 14px; border-bottom: 1px solid var(--black); }
-.chart-heading {
-  font-family: var(--cd);
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--black);
-  margin-bottom: 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--black);
-}
-.bar-row { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
-.bar-lbl {
-  font-family: var(--cd);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--black);
-  width: 48px;
-  text-align: right;
-  flex-shrink: 0;
-}
-.bar-track { flex: 1; height: 8px; background: var(--gray); border: 1px solid var(--black); }
-.bar-fill { height: 100%; background: var(--yellow); }
-.bar-n { font-family: var(--cd); font-size: 10px; font-weight: 700; color: var(--gray-dark); min-width: 16px; }
-
-/* ── Bottom nav (collections) ── */
-.bottom-nav {
-  background: var(--black);
-  border-top: 2px solid var(--black);
-  padding-bottom: var(--safe-bottom);
-  flex-shrink: 0;
-  display: flex;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-.bottom-nav::-webkit-scrollbar { display: none; }
-.bnav-btn {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 8px 14px;
-  cursor: pointer;
-  border: none;
-  background: transparent;
-  border-right: 1px solid #1a1a1a;
-  min-width: 64px;
-  position: relative;
-}
-.bnav-btn.active::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--yellow);
-}
-.bnav-emoji { font-size: 18px; line-height: 1; }
-.bnav-label {
-  font-family: var(--cd);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: .07em;
-  text-transform: uppercase;
-  color: #666;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 60px;
-}
-.bnav-btn.active .bnav-label { color: var(--yellow); }
-.bnav-add {
-  flex-shrink: 0;
-  width: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  border: none;
-  background: transparent;
-  font-size: 20px;
-  color: #444;
-  padding: 0 10px;
-}
-.bnav-add:active { color: var(--yellow); }
-
-/* ── FAB ── */
-.fab {
-  position: fixed;
-  bottom: calc(80px + var(--safe-bottom));
-  right: 16px;
-  width: 52px;
-  height: 52px;
-  background: var(--yellow);
-  border: 2px solid var(--black);
-  border-radius: 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  z-index: 90;
-  box-shadow: 3px 3px 0 var(--black);
-}
-.fab:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--black); }
-
-/* ── Slide panels (full screen overlays) ── */
-.panel {
-  position: fixed;
-  inset: 0;
-  background: var(--white);
-  z-index: 200;
-  display: flex;
-  flex-direction: column;
-  transform: translateX(100%);
-  transition: transform .28s cubic-bezier(.4,0,.2,1);
-  max-width: 480px;
-  margin: 0 auto;
-}
-.panel.open { transform: translateX(0); }
-
-.panel-header {
-  background: var(--black);
-  display: flex;
-  align-items: center;
-  padding-top: var(--safe-top);
-  flex-shrink: 0;
-  border-bottom: 2px solid var(--black);
-}
-.panel-back {
-  width: 48px;
-  height: 48px;
-  background: transparent;
-  border: none;
-  border-right: 1px solid #333;
-  color: var(--white);
-  font-size: 18px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.panel-back:active { background: var(--yellow); color: var(--black); }
-.panel-title {
-  font-family: var(--cd);
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--white);
-  padding: 0 14px;
-  flex: 1;
-}
-.panel-action {
-  width: 48px;
-  height: 48px;
-  background: transparent;
-  border: none;
-  border-left: 1px solid #333;
-  color: #666;
-  font-size: 17px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.panel-action:active { background: #300; color: #f66; }
-.panel-body {
-  flex: 1;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* ── Form elements ── */
-.form-sec { padding: 14px 16px; border-bottom: 1px solid var(--black); }
-.form-lbl {
-  font-family: var(--cd);
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--gray-dark);
-  margin-bottom: 6px;
-  display: block;
-}
-.form-inp {
-  width: 100%;
-  font-size: 14px;
-  padding: 10px 12px;
-  border: 1px solid var(--black);
-  background: var(--white);
-  color: var(--black);
-  font-family: var(--body);
-  -webkit-appearance: none;
-  border-radius: 0;
-}
-.form-inp:focus { outline: 2px solid var(--yellow); outline-offset: -2px; }
-textarea.form-inp { resize: none; min-height: 80px; }
-.photo-zone {
-  width: 100%;
-  height: 140px;
-  border: 2px dashed var(--black);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  gap: 7px;
-  background: var(--gray);
-  position: relative;
-  overflow: hidden;
-}
-.photo-zone img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.photo-hint {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  pointer-events: none;
-}
-.upload-txt {
-  font-family: var(--cd);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--gray-dark);
-}
-.primary-btn {
-  width: 100%;
-  padding: 14px;
-  background: var(--black);
-  color: var(--yellow);
-  border: none;
-  font-family: var(--cd);
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-}
-.primary-btn:active { background: #222; }
-.outline-btn {
-  font-family: var(--cd);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  padding: 9px 14px;
-  border: 1px solid var(--black);
-  background: transparent;
-  color: var(--black);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.outline-btn:active { background: var(--yellow); }
-.emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; }
-.emoji-opt {
-  font-size: 20px;
-  padding: 6px;
-  cursor: pointer;
-  text-align: center;
-  border: 1px solid transparent;
-  border-radius: 0;
-}
-.emoji-opt.selected { background: var(--yellow); border-color: var(--black); }
-.swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.swatch {
-  width: 30px;
-  height: 30px;
-  border: 2px solid transparent;
-  cursor: pointer;
-}
-.swatch.selected { border-color: var(--black); outline: 2px solid var(--yellow); outline-offset: 1px; }
-
-/* ── Detail panel ── */
-.detail-photo {
-  width: 100%;
-  height: 200px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 64px;
-  border-bottom: 2px solid var(--black);
-  overflow: hidden;
-}
-.detail-photo img { width: 100%; height: 100%; object-fit: cover; }
-.detail-row { display: flex; align-items: stretch; border-bottom: 1px solid var(--black); }
-.detail-key {
-  font-family: var(--cd);
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--gray-dark);
-  background: var(--gray);
-  padding: 10px 12px;
-  min-width: 58px;
-  display: flex;
-  align-items: center;
-  border-right: 1px solid var(--black);
-  flex-shrink: 0;
-}
-.detail-val {
-  font-size: 13px;
-  color: var(--black);
-  padding: 10px 12px;
-  flex: 1;
-  line-height: 1.5;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.col-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-family: var(--cd);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  padding: 4px 9px 4px 6px;
-  border: 1.5px solid var(--black);
-  background: var(--white);
-  color: var(--black);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.col-chip.selected { background: var(--yellow); }
-.col-chip-dot { width: 7px; height: 7px; border: 1px solid var(--black); flex-shrink: 0; }
-.col-chip.selected .col-chip-dot { background: var(--black); }
-.tag-badge {
-  display: inline-block;
-  font-family: var(--cd);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  background: var(--yellow);
-  color: var(--black);
-  padding: 3px 9px;
-}
-.detail-memo {
-  padding: 14px 16px;
-  font-size: 13px;
-  color: var(--black);
-  line-height: 1.7;
-  border-bottom: 1px solid var(--black);
-  border-left: 4px solid var(--yellow);
-}
-.detail-actions { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
-
-/* ── Card print panel ── */
-.print-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.75);
-  z-index: 300;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  display: none;
-}
-.print-modal-backdrop.open { display: flex; }
-.print-modal {
-  background: var(--white);
-  border: 2px solid var(--black);
-  width: 100%;
-  max-width: 320px;
-  display: flex;
-  flex-direction: column;
-}
-.pm-header {
-  background: var(--black);
-  display: flex;
-  align-items: center;
-  border-bottom: 2px solid var(--black);
-}
-.pm-close {
-  width: 44px;
-  height: 44px;
-  background: transparent;
-  border: none;
-  border-right: 1px solid #333;
-  color: var(--white);
-  font-size: 17px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.pm-close:active { background: var(--yellow); color: var(--black); }
-.pm-title {
-  font-family: var(--cd);
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--white);
-  padding: 0 14px;
-  flex: 1;
-}
-.print-card-preview { overflow: hidden; }
-.pc-photo {
-  width: 100%;
-  height: 150px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 48px;
-  border-bottom: 2px solid var(--black);
-  overflow: hidden;
-}
-.pc-photo img { width: 100%; height: 100%; object-fit: cover; }
-.pc-hbar { background: var(--black); padding: 9px 14px; }
-.pc-col-lbl {
-  font-family: var(--cd);
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--yellow);
-  margin-bottom: 2px;
-}
-.pc-date {
-  font-family: var(--cd);
-  font-size: 16px;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: .04em;
-  color: var(--white);
-  line-height: 1;
-}
-.pc-body { padding: 10px 14px; border-bottom: 1px solid var(--black); }
-.pc-row { display: flex; gap: 7px; margin-bottom: 5px; font-size: 12px; }
-.pc-key {
-  font-family: var(--cd);
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--gray-dark);
-  min-width: 34px;
-  padding-top: 2px;
-}
-.pc-val { color: var(--black); line-height: 1.4; }
-.pc-tag {
-  display: inline-block;
-  font-family: var(--cd);
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  background: var(--yellow);
-  color: var(--black);
-  padding: 1px 6px;
-}
-.pc-memo {
-  padding: 9px 14px 10px;
-  font-size: 11px;
-  color: var(--black);
-  line-height: 1.6;
-  border-bottom: 1px solid var(--black);
-  border-left: 3px solid var(--yellow);
-}
-.pc-footer {
-  background: var(--black);
-  padding: 6px 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.pc-footer-txt {
-  font-family: var(--cd);
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--yellow);
-}
-.pm-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-top: 2px solid var(--black);
-}
-.pm-act {
-  padding: 12px;
-  font-family: var(--cd);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-.pm-act:first-child { background: var(--yellow); color: var(--black); border-right: 1px solid var(--black); }
-.pm-act:last-child { background: var(--black); color: var(--yellow); }
-.pm-act:active { opacity: .8; }
-
-/* ── Collection sidebar panel ── */
-.col-panel {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: flex;
-  pointer-events: none;
-}
-.col-panel.open { pointer-events: all; }
-.col-panel-backdrop {
-  flex: 1;
-  background: rgba(0,0,0,0);
-  transition: background .28s;
-  cursor: pointer;
-}
-.col-panel.open .col-panel-backdrop { background: rgba(0,0,0,.5); }
-.col-panel-inner {
-  width: 260px;
-  background: var(--white);
-  border-left: 2px solid var(--black);
-  display: flex;
-  flex-direction: column;
-  transform: translateX(100%);
-  transition: transform .28s cubic-bezier(.4,0,.2,1);
-  padding-top: var(--safe-top);
-  padding-bottom: var(--safe-bottom);
-}
-.col-panel.open .col-panel-inner { transform: translateX(0); }
-.col-panel-head {
-  background: var(--black);
-  padding: 14px 16px;
-  border-bottom: 2px solid var(--black);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.col-panel-head-txt {
-  font-family: var(--cd);
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--yellow);
-}
-.col-panel-close {
-  background: transparent;
-  border: none;
-  color: #666;
-  font-size: 18px;
-  cursor: pointer;
-}
-.col-list-wrap { flex: 1; overflow-y: auto; }
-.col-list-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 16px;
-  border-bottom: 1px solid var(--gray-mid);
-  cursor: pointer;
-  position: relative;
-}
-.col-list-item.active { background: var(--black); }
-.col-list-item.active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--yellow);
-}
-.col-list-item:active:not(.active) { background: var(--gray); }
-.cli-emoji {
-  width: 28px;
-  height: 28px;
-  border: 1px solid;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  flex-shrink: 0;
-}
-.col-list-item.active .cli-emoji { border-color: #444; }
-.col-list-item:not(.active) .cli-emoji { border-color: var(--gray-mid); }
-.cli-name {
-  font-family: var(--cd);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .05em;
-  text-transform: uppercase;
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.col-list-item.active .cli-name { color: var(--white); }
-.col-list-item:not(.active) .cli-name { color: var(--black); }
-.cli-cnt { font-size: 10px; color: #888; }
-.col-add-btn {
-  margin: 12px 16px;
-  border: 2px solid var(--black);
-  padding: 9px;
-  font-family: var(--cd);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--black);
-  cursor: pointer;
-  text-align: center;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  width: calc(100% - 32px);
-}
-.col-add-btn:active { background: var(--yellow); }
-
-/* ── Toast ── */
-.toast {
-  position: fixed;
-  bottom: calc(80px + var(--safe-bottom) + 16px);
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--black);
-  color: var(--yellow);
-  font-family: var(--cd);
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  padding: 9px 18px;
-  border: 2px solid var(--yellow);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .2s;
-  white-space: nowrap;
-  z-index: 999;
-}
-.toast.show { opacity: 1; }
-
-/* ── Empty state ── */
-.empty {
-  text-align: center;
-  padding: 48px 24px;
-  color: var(--gray-dark);
-}
-.empty-em { font-size: 48px; margin-bottom: 10px; }
-.empty-txt {
-  font-family: var(--cd);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  line-height: 1.6;
-}
-
-/* ── Poster panel ── */
-.poster-wrap { padding: 16px; }
-.poster-card { border: 2px solid var(--black); overflow: hidden; }
-.poster-head { padding: 14px 16px; border-bottom: 2px solid var(--black); }
-.poster-big-title {
-  font-family: var(--cd);
-  font-size: 22px;
-  font-weight: 900;
-  text-transform: uppercase;
-  line-height: 1;
-}
-.poster-sub {
-  font-family: var(--cd);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: var(--gray-dark);
-  margin-top: 4px;
-}
-.poster-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid var(--black);
-}
-.poster-cell {
-  aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  border-right: 1px solid var(--black);
-  border-bottom: 1px solid var(--black);
-  background: var(--gray);
-  overflow: hidden;
-}
-.poster-cell img { width: 100%; height: 100%; object-fit: cover; }
-.poster-foot {
-  padding: 8px 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: var(--black);
-}
-.poster-foot-txt {
-  font-family: var(--cd);
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--yellow);
-}
-.poster-hint {
-  font-family: var(--cd);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--gray-dark);
-  text-align: center;
-  margin: 10px 0;
-}
-
-/* ── Install prompt ── */
-.install-banner {
-  background: var(--yellow);
-  border-bottom: 2px solid var(--black);
-  padding: 8px 14px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-.install-txt {
-  font-family: var(--cd);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--black);
-  flex: 1;
-  line-height: 1.3;
-}
-.install-btn {
-  font-family: var(--cd);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  background: var(--black);
-  color: var(--yellow);
-  border: none;
-  padding: 6px 12px;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.install-dismiss {
-  background: transparent;
-  border: none;
-  font-size: 18px;
-  cursor: pointer;
-  color: var(--black);
-  flex-shrink: 0;
-}
+/* ── Panels: position:absolute inside #app ── */
+.panel{position:absolute;inset:0;background:var(--white);z-index:50;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);will-change:transform}
+.panel.open{transform:translateX(0)}
+.pnl-hd{background:var(--black);display:flex;align-items:center;flex-shrink:0;border-bottom:2px solid var(--black);padding-top:var(--st);min-height:calc(48px + var(--st))}
+.pnl-back{width:48px;height:48px;background:transparent;border:none;border-right:1px solid #333;color:var(--white);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pnl-back:active{background:var(--yellow);color:var(--black)}
+.pnl-title{font-family:var(--cd);font-size:13px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--white);padding:0 14px;flex:1}
+.pnl-del{width:48px;height:48px;background:transparent;border:none;border-left:1px solid #333;color:#666;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pnl-del:active{background:#300;color:#f66}
+.pnl-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* Forms */
+.fsec{padding:14px 16px;border-bottom:1px solid var(--black)}
+.flbl{font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--gray-dk);margin-bottom:6px;display:block}
+.finp{width:100%;font-size:14px;padding:9px 11px;border:1px solid var(--black);background:var(--white);color:var(--black);font-family:var(--bd);border-radius:0;-webkit-appearance:none}
+.finp:focus{outline:2px solid var(--yellow);outline-offset:-2px}
+textarea.finp{resize:none;min-height:76px}
+.photo-zone{width:100%;height:130px;border:2px dashed var(--black);background:var(--gray);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.photo-zone:active{border-color:var(--yellow)}
+.photo-zone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-hint{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
+.up-txt{font-family:var(--cd);font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-dk)}
+.btn-p{width:100%;padding:12px;background:var(--black);color:var(--yellow);border:none;font-family:var(--cd);font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.btn-p:active{background:#222}
+.btn-o{font-family:var(--cd);font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:8px 13px;border:1px solid var(--black);background:transparent;color:var(--black);cursor:pointer;display:flex;align-items:center;gap:5px}
+.btn-o:active{background:var(--yellow)}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+.emoji-opt{font-size:20px;padding:5px;cursor:pointer;text-align:center;border:1px solid transparent;font-family:sans-serif}
+.emoji-opt.sel{background:var(--yellow);border-color:var(--black)}
+.swatch-row{display:flex;gap:7px;flex-wrap:wrap}
+.swatch{width:28px;height:28px;border:2px solid transparent;cursor:pointer}
+.swatch.sel{border-color:var(--black);outline:2px solid var(--yellow);outline-offset:1px}
+/* Detail */
+.det-photo{width:100%;height:190px;display:flex;align-items:center;justify-content:center;font-size:60px;font-family:sans-serif;border-bottom:2px solid var(--black);overflow:hidden}
+.det-photo img{width:100%;height:100%;object-fit:cover}
+.det-row{display:flex;align-items:stretch;border-bottom:1px solid var(--black)}
+.det-key{font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-dk);background:var(--gray);padding:10px 12px;min-width:56px;display:flex;align-items:center;border-right:1px solid var(--black);flex-shrink:0}
+.det-val{font-size:13px;color:var(--black);padding:10px 12px;flex:1;line-height:1.5;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.col-chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--cd);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px 4px 6px;border:1.5px solid var(--black);background:var(--white);color:var(--black);cursor:pointer;white-space:nowrap}
+.col-chip.sel{background:var(--yellow)}
+.col-chip-dot{width:7px;height:7px;border:1px solid var(--black);flex-shrink:0}
+.col-chip.sel .col-chip-dot{background:var(--black)}
+.tag-badge{display:inline-block;font-family:var(--cd);font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;background:var(--yellow);color:var(--black);padding:3px 9px}
+.det-memo{padding:14px 16px;font-size:13px;color:var(--black);line-height:1.7;border-bottom:1px solid var(--black);border-left:4px solid var(--yellow)}
+.det-actions{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+/* Modal (card print) */
+.modal-bg{position:absolute;inset:0;background:rgba(0,0,0,.7);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal-box{background:var(--white);border:2px solid var(--black);width:100%;max-width:290px;display:flex;flex-direction:column}
+.modal-hd{background:var(--black);display:flex;align-items:center;border-bottom:2px solid var(--black)}
+.modal-x{width:40px;height:40px;background:transparent;border:none;border-right:1px solid #333;color:var(--white);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.modal-x:active{background:var(--yellow);color:var(--black)}
+.modal-ttl{font-family:var(--cd);font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--white);padding:0 12px;flex:1}
+.pc-photo{width:100%;height:140px;display:flex;align-items:center;justify-content:center;font-size:44px;font-family:sans-serif;border-bottom:2px solid var(--black);overflow:hidden}
+.pc-photo img{width:100%;height:100%;object-fit:cover}
+.pc-hbar{background:var(--black);padding:9px 14px}
+.pc-col-lbl{font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow);margin-bottom:2px}
+.pc-date-lbl{font-family:var(--cd);font-size:16px;font-weight:900;text-transform:uppercase;color:var(--white);line-height:1}
+.pc-body{padding:10px 14px;border-bottom:1px solid var(--black)}
+.pc-row{display:flex;gap:7px;margin-bottom:5px;font-size:12px}
+.pc-key{font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--gray-dk);min-width:32px;padding-top:2px}
+.pc-tag{display:inline-block;font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:var(--yellow);color:var(--black);padding:1px 6px}
+.pc-memo{padding:9px 14px 10px;font-size:11px;color:var(--black);line-height:1.6;border-bottom:1px solid var(--black);border-left:3px solid var(--yellow)}
+.pc-foot{background:var(--black);padding:6px 14px;display:flex;justify-content:space-between}
+.pc-foot-txt{font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--yellow)}
+.modal-acts{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--black)}
+.modal-act{padding:11px;font-family:var(--cd);font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.modal-act:first-child{background:var(--yellow);color:var(--black);border-right:1px solid var(--black)}
+.modal-act:last-child{background:var(--black);color:var(--yellow)}
+.modal-act:active{opacity:.8}
+/* Drawer (collection list, from right) */
+.drawer-wrap{position:absolute;inset:0;z-index:55;display:flex;pointer-events:none}
+.drawer-wrap.open{pointer-events:all}
+.drawer-bd{flex:1;background:transparent;transition:background .28s;cursor:pointer}
+.drawer-wrap.open .drawer-bd{background:rgba(0,0,0,.5)}
+.drawer{width:230px;background:var(--white);border-left:2px solid var(--black);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);padding-top:var(--st);padding-bottom:var(--sb)}
+.drawer-wrap.open .drawer{transform:translateX(0)}
+.drawer-hd{background:var(--black);padding:13px 16px;border-bottom:2px solid var(--black);display:flex;align-items:center;justify-content:space-between}
+.drawer-hd-txt{font-family:var(--cd);font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--yellow)}
+.drawer-x{background:transparent;border:none;color:#666;font-size:18px;cursor:pointer}
+.drawer-list{flex:1;overflow-y:auto}
+.drawer-item{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--gray-mid);cursor:pointer;position:relative}
+.drawer-item.active{background:var(--black)}
+.drawer-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--yellow)}
+.drawer-item:active:not(.active){background:var(--gray)}
+.di-em{width:26px;height:26px;border:1px solid;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;font-family:sans-serif}
+.drawer-item.active .di-em{border-color:#444}
+.drawer-item:not(.active) .di-em{border-color:var(--gray-mid)}
+.di-name{font-family:var(--cd);font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drawer-item.active .di-name{color:var(--white)}
+.drawer-item:not(.active) .di-name{color:var(--black)}
+.di-cnt{font-size:10px;color:#888;flex-shrink:0}
+.drawer-add{margin:10px 14px;border:2px solid var(--black);padding:8px;font-family:var(--cd);font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--black);cursor:pointer;text-align:center;background:transparent;display:flex;align-items:center;justify-content:center;gap:5px;width:calc(100% - 28px)}
+.drawer-add:active{background:var(--yellow)}
+/* Settings section headers */
+.s-hd{padding:13px 16px;border-bottom:2px solid var(--black)}
+.s-hd+.s-hd,.fsec+.s-hd{border-top:2px solid var(--black)}
+.s-hd-lbl{font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--gray-dk);margin-bottom:3px}
+.s-hd-title{font-family:var(--cd);font-size:17px;font-weight:900;text-transform:uppercase;color:var(--black)}
+.s-hd.dark{background:var(--black)}
+.s-hd.dark .s-hd-lbl{color:#555}
+.s-hd.dark .s-hd-title{color:var(--yellow)}
+/* CSV table */
+.csv-tbl{border-collapse:collapse;width:100%;min-width:360px;font-size:11px}
+.csv-tbl th{background:var(--black);color:var(--yellow);font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;text-align:left;white-space:nowrap}
+.csv-tbl td{border:1px solid var(--gray-mid);padding:5px 8px;color:var(--black);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Poster */
+.poster-wrap{padding:16px}
+.poster-card{border:2px solid var(--black);overflow:hidden}
+.poster-head{padding:14px 16px;border-bottom:2px solid var(--black)}
+.poster-big{font-family:var(--cd);font-size:22px;font-weight:900;text-transform:uppercase;line-height:1;font-family:sans-serif}
+.poster-sub{font-family:var(--cd);font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gray-dk);margin-top:4px}
+.poster-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--black)}
+.poster-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:26px;font-family:sans-serif;border-right:1px solid var(--black);border-bottom:1px solid var(--black);background:var(--gray);overflow:hidden}
+.poster-cell img{width:100%;height:100%;object-fit:cover}
+.poster-foot{padding:8px 14px;display:flex;justify-content:space-between;align-items:center;background:var(--black)}
+.poster-foot-txt{font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--yellow)}
+.poster-hint{font-family:var(--cd);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-dk);text-align:center;margin:10px 0}
+/* GD */
+.gd-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--black);background:var(--gray);margin-bottom:10px}
+.gd-av{width:32px;height:32px;border-radius:50%;background:var(--black);display:flex;align-items:center;justify-content:center;font-family:var(--cd);font-size:12px;font-weight:900;color:var(--yellow);flex-shrink:0;overflow:hidden}
+.gd-name{font-family:var(--cd);font-size:12px;font-weight:700;text-transform:uppercase;color:var(--black)}
+.gd-email{font-size:10px;color:var(--gray-dk);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drive-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--black);background:var(--white)}
 </style>
 </head>
 <body>
+<div id="app">
 
-<!-- Install banner (shown until dismissed) -->
-<div class="install-banner" id="install-banner" style="display:none">
-  <div class="install-txt">홈 화면에 추가하면<br>앱처럼 사용할 수 있어요</div>
-  <button class="install-btn" id="install-btn">설치</button>
-  <button class="install-dismiss" onclick="dismissInstall()">×</button>
-</div>
+  <div class="inst-banner" id="inst-banner" style="display:none">
+    <div class="inst-txt">홈 화면에 추가하면<br>앱처럼 사용할 수 있어요</div>
+    <button class="inst-btn" id="inst-btn">설치</button>
+    <button style="background:transparent;border:none;font-size:18px;cursor:pointer;color:var(--black);flex-shrink:0" onclick="dismissInstall()">×</button>
+  </div>
 
-<!-- Topbar -->
-<div class="topbar">
-  <div class="topbar-inner">
+  <div class="topbar">
     <div class="tb-logo">COLLECTORY</div>
-    <div class="tb-col-name" id="tb-col-name" onclick="openColPanel()">☕ 커피 수집 <i class="ti ti-chevron-down" style="font-size:12px;margin-left:4px"></i></div>
-    <button class="tb-add-btn" onclick="openAddPanel()"><i class="ti ti-plus"></i> 추가</button>
+    <div class="tb-col" onclick="openDrawer()">
+      <span id="tb-col-txt">컬렉션 선택</span>
+      <i class="ti ti-chevron-down" style="font-size:11px;flex-shrink:0"></i>
+    </div>
+    <button class="tb-add" onclick="doOpenAdd()"><i class="ti ti-plus"></i> 추가</button>
   </div>
-</div>
 
-<!-- Tab bar -->
-<div class="tabbar">
-  <button class="tab-btn active" id="tab-card" onclick="switchTab('card')"><i class="ti ti-layout-grid"></i> 카드</button>
-  <button class="tab-btn" id="tab-cal" onclick="switchTab('cal')"><i class="ti ti-calendar"></i> 캘린더</button>
-  <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')"><i class="ti ti-chart-bar"></i> 통계</button>
-</div>
-
-<!-- Hero strip -->
-<div class="hero">
-  <div class="hero-title" id="hero-title">☕ 커피 수집</div>
-  <div class="hero-count" id="hero-count">0 OBJECTS</div>
-</div>
-
-<!-- Main content -->
-<div class="main-content" id="main-content"></div>
-
-<!-- FAB -->
-<button class="fab" onclick="openAddPanel()" aria-label="추가">
-  <i class="ti ti-plus" style="color:var(--black)"></i>
-</button>
-
-<!-- Bottom nav (collections) -->
-<div class="bottom-nav" id="bottom-nav">
-  <!-- rendered by JS -->
-  <button class="bnav-add" onclick="openNewColPanel()" aria-label="새 컬렉션">
-    <i class="ti ti-plus"></i>
-  </button>
-</div>
-
-<!-- Bottom action bar (above bottom nav) -->
-<div id="action-bar" style="background:var(--black);border-top:1px solid #222;display:flex;flex-shrink:0">
-  <button style="flex:1;padding:9px;background:transparent;border:none;border-right:1px solid #1a1a1a;font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#555;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px" onclick="openPosterPanel()">
-    <i class="ti ti-photo" style="font-size:15px"></i> 포스터
-  </button>
-  <button style="flex:1;padding:9px;background:transparent;border:none;border-right:1px solid #1a1a1a;font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#555;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px" onclick="openBackupPanel()">
-    <i class="ti ti-database-export" style="font-size:15px"></i> 백업
-  </button>
-  <button style="flex:1;padding:9px;background:transparent;border:none;font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#FFE500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px" onclick="exportAll()">
-    <i class="ti ti-cloud-upload" style="font-size:15px"></i> 저장
-  </button>
-</div>
-
-<!-- Toast -->
-<div class="toast" id="toast"></div>
-
-<!-- ══ PANELS ══ -->
-
-<!-- Detail panel -->
-<div class="panel" id="panel-detail">
-  <div class="panel-header">
-    <button class="panel-back" onclick="closePanel('panel-detail')"><i class="ti ti-arrow-left"></i></button>
-    <span class="panel-title" id="detail-title-txt">오브젝트</span>
-    <button class="panel-action" onclick="deleteCurrentItem()"><i class="ti ti-trash"></i></button>
+  <div class="tabbar">
+    <button class="tab-btn active" id="tab-card" onclick="switchTab('card')"><i class="ti ti-layout-grid"></i> 카드</button>
+    <button class="tab-btn" id="tab-cal" onclick="switchTab('cal')"><i class="ti ti-calendar"></i> 캘린더</button>
+    <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')"><i class="ti ti-chart-bar"></i> 통계</button>
   </div>
-  <div class="panel-body" id="detail-body"></div>
-</div>
 
-<!-- Add item panel -->
-<div class="panel" id="panel-add">
-  <div class="panel-header">
-    <button class="panel-back" onclick="closePanel('panel-add')"><i class="ti ti-arrow-left"></i></button>
-    <span class="panel-title">오브젝트 등록</span>
+  <div class="hero">
+    <div class="hero-t" id="hero-title">COLLECTORY</div>
+    <div class="hero-c" id="hero-count">컬렉션을 만들어보세요</div>
   </div>
-  <div class="panel-body">
-    <div class="form-sec">
-      <label class="form-lbl">사진</label>
-      <div class="photo-zone" id="add-photo-zone" onclick="document.getElementById('photo-file').click()">
-        <img id="add-photo-preview" src="" style="display:none">
-        <div class="photo-hint" id="add-photo-hint">
-          <i class="ti ti-camera" style="font-size:28px;color:var(--gray-dark)"></i>
-          <span class="upload-txt">탭하여 사진 선택</span>
+
+  <div class="main" id="main"></div>
+
+  <button class="fab" onclick="doOpenAdd()" aria-label="추가">
+    <i class="ti ti-plus" style="color:var(--black);font-size:22px"></i>
+  </button>
+
+  <div class="bot-wrap">
+    <div class="bot-nav" id="bot-nav"></div>
+    <button class="bot-icon-btn" onclick="openPanel('panel-newcol')" aria-label="새 컬렉션" style="border-left:none;border-right:1px solid #1a1a1a"><i class="ti ti-plus"></i></button>
+    <button class="bot-icon-btn" onclick="openPanel('panel-settings')" aria-label="설정"><i class="ti ti-settings"></i></button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ═══ PANELS ═══ -->
+
+  <!-- Detail -->
+  <div class="panel" id="panel-detail">
+    <div class="pnl-hd">
+      <button class="pnl-back" onclick="closePanel('panel-detail')"><i class="ti ti-arrow-left"></i></button>
+      <span class="pnl-title" id="det-title">오브젝트</span>
+      <button class="pnl-del" onclick="delItem()" aria-label="삭제"><i class="ti ti-trash"></i></button>
+    </div>
+    <div class="pnl-body" id="det-body"></div>
+  </div>
+
+  <!-- Add -->
+  <div class="panel" id="panel-add">
+    <div class="pnl-hd">
+      <button class="pnl-back" onclick="closePanel('panel-add')"><i class="ti ti-arrow-left"></i></button>
+      <span class="pnl-title">오브젝트 등록</span>
+    </div>
+    <div class="pnl-body">
+      <div class="fsec">
+        <label class="flbl">사진</label>
+        <div class="photo-zone" onclick="document.getElementById('photo-inp').click()">
+          <img id="add-prev" src="" style="display:none">
+          <div class="photo-hint" id="add-hint">
+            <i class="ti ti-camera" style="font-size:26px;color:var(--gray-dk)"></i>
+            <span class="up-txt">탭하여 사진 선택</span>
+          </div>
+        </div>
+        <input type="file" id="photo-inp" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(this)">
+      </div>
+      <div class="fsec">
+        <label class="flbl">날짜</label>
+        <input type="date" class="finp" id="add-date">
+      </div>
+      <div class="fsec">
+        <label class="flbl">장소</label>
+        <div style="display:flex;gap:6px">
+          <input type="text" class="finp" id="add-loc" placeholder="장소 입력" style="flex:1">
+          <button class="btn-o" onclick="getGPS()"><i class="ti ti-current-location" style="font-size:13px"></i> GPS</button>
+        </div>
+        <div id="gps-msg" style="font-family:var(--cd);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-dk);margin-top:5px"></div>
+      </div>
+      <div class="fsec">
+        <label class="flbl">태그</label>
+        <input type="text" class="finp" id="add-tag" placeholder="예: 라떼, 레트로...">
+      </div>
+      <div class="fsec">
+        <label class="flbl">메모</label>
+        <textarea class="finp" id="add-msg" placeholder="오늘의 수집 한마디..."></textarea>
+      </div>
+      <div class="fsec"><button class="btn-p" onclick="submitItem()">등록하기</button></div>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+
+  <!-- New Collection -->
+  <div class="panel" id="panel-newcol">
+    <div class="pnl-hd">
+      <button class="pnl-back" onclick="closePanel('panel-newcol')"><i class="ti ti-arrow-left"></i></button>
+      <span class="pnl-title">새 컬렉션</span>
+    </div>
+    <div class="pnl-body">
+      <div class="fsec">
+        <label class="flbl">컬렉션 이름</label>
+        <input type="text" class="finp" id="nc-name" placeholder="예: 문구류 수집">
+      </div>
+      <div class="fsec">
+        <label class="flbl">이모지</label>
+        <div class="emoji-grid" id="emoji-grid"></div>
+      </div>
+      <div class="fsec">
+        <label class="flbl">카드 배경색</label>
+        <div class="swatch-row" id="swatch-row"></div>
+      </div>
+      <div class="fsec"><button class="btn-p" onclick="submitNewCol()">컬렉션 만들기</button></div>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+
+  <!-- Poster -->
+  <div class="panel" id="panel-poster">
+    <div class="pnl-hd">
+      <button class="pnl-back" onclick="closePanel('panel-poster')"><i class="ti ti-arrow-left"></i></button>
+      <span class="pnl-title">포스터</span>
+    </div>
+    <div class="pnl-body" id="poster-body"></div>
+  </div>
+
+  <!-- Settings -->
+  <div class="panel" id="panel-settings">
+    <div class="pnl-hd">
+      <button class="pnl-back" onclick="closePanel('panel-settings')"><i class="ti ti-arrow-left"></i></button>
+      <span class="pnl-title">내보내기 & 백업</span>
+    </div>
+    <div class="pnl-body">
+      <div class="s-hd"><div class="s-hd-lbl">POSTER</div><div class="s-hd-title">포스터 만들기</div></div>
+      <div class="fsec">
+        <div style="font-size:13px;color:var(--black);line-height:1.7;margin-bottom:12px">현재 컬렉션의 최근 9개 오브젝트로 포스터를 만들어요.</div>
+        <button class="btn-p" onclick="closePanel('panel-settings');openPosterPanel()"><i class="ti ti-photo"></i> 포스터 미리보기 & 저장</button>
+      </div>
+      <div class="s-hd dark"><div class="s-hd-lbl">SPREADSHEET</div><div class="s-hd-title">스프레드시트 내보내기</div></div>
+      <div class="fsec">
+        <div style="font-size:13px;color:var(--black);line-height:1.7;margin-bottom:4px">컬렉션 / 날짜 / 장소 / 태그 / 메모를 CSV로 내보내요.</div>
+        <div style="font-size:11px;color:var(--gray-dk);margin-bottom:14px">사진은 "있음/없음"으로 표시돼요.</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn-p" onclick="exportCSV('current')"><i class="ti ti-table-export"></i> 현재 컬렉션 CSV 저장</button>
+          <button class="btn-o" style="width:100%;justify-content:center" onclick="exportCSV('all')"><i class="ti ti-table-export"></i> 전체 컬렉션 CSV 저장</button>
+          <button class="btn-p" style="background:#0F9D58" onclick="openGoogleSheets()"><i class="ti ti-brand-google"></i> Google Sheets에서 열기</button>
         </div>
       </div>
-      <input type="file" id="photo-file" accept="image/*" capture="environment" style="display:none" onchange="handlePhotoSelect(this)">
-    </div>
-    <div class="form-sec">
-      <label class="form-lbl">날짜</label>
-      <input type="date" class="form-inp" id="add-date">
-    </div>
-    <div class="form-sec">
-      <label class="form-lbl">장소</label>
-      <div style="display:flex;gap:6px">
-        <input type="text" class="form-inp" id="add-loc" placeholder="장소 입력" style="flex:1">
-        <button class="outline-btn" onclick="getGPS()"><i class="ti ti-current-location" style="font-size:14px"></i> GPS</button>
+      <div id="csv-preview-sec" style="display:none" class="fsec">
+        <label class="flbl">미리보기 (최근 5개)</label>
+        <div style="overflow-x:auto"><div id="csv-preview-inner"></div></div>
       </div>
-      <div id="gps-status" style="font-family:var(--cd);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-dark);margin-top:5px"></div>
-    </div>
-    <div class="form-sec">
-      <label class="form-lbl">태그</label>
-      <input type="text" class="form-inp" id="add-tag" placeholder="예: 라떼, 레트로...">
-    </div>
-    <div class="form-sec">
-      <label class="form-lbl">메모</label>
-      <textarea class="form-inp" id="add-msg" placeholder="오늘의 수집 한마디..."></textarea>
-    </div>
-    <div class="form-sec">
-      <button class="primary-btn" onclick="submitItem()">등록하기</button>
-    </div>
-  </div>
-</div>
-
-<!-- New collection panel -->
-<div class="panel" id="panel-newcol">
-  <div class="panel-header">
-    <button class="panel-back" onclick="closePanel('panel-newcol')"><i class="ti ti-arrow-left"></i></button>
-    <span class="panel-title">새 컬렉션</span>
-  </div>
-  <div class="panel-body">
-    <div class="form-sec">
-      <label class="form-lbl">컬렉션 이름</label>
-      <input type="text" class="form-inp" id="nc-name" placeholder="예: 문구류 수집">
-    </div>
-    <div class="form-sec">
-      <label class="form-lbl">이모지</label>
-      <div class="emoji-grid" id="emoji-grid"></div>
-    </div>
-    <div class="form-sec">
-      <label class="form-lbl">카드 배경색</label>
-      <div class="swatch-row" id="swatch-row"></div>
-    </div>
-    <div class="form-sec">
-      <button class="primary-btn" onclick="submitNewCol()">컬렉션 만들기</button>
-    </div>
-  </div>
-</div>
-
-<!-- Poster panel -->
-<div class="panel" id="panel-poster">
-  <div class="panel-header">
-    <button class="panel-back" onclick="closePanel('panel-poster')"><i class="ti ti-arrow-left"></i></button>
-    <span class="panel-title">포스터</span>
-  </div>
-  <div class="panel-body" id="poster-body"></div>
-</div>
-
-<!-- Backup panel -->
-<div class="panel" id="panel-backup">
-  <div class="panel-header">
-    <button class="panel-back" onclick="closePanel('panel-backup')"><i class="ti ti-arrow-left"></i></button>
-    <span class="panel-title">백업 & 복원</span>
-  </div>
-  <div class="panel-body">
-
-    <!-- 탭 -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;background:var(--black);border-bottom:2px solid var(--black)">
-      <button id="btab-drive" onclick="switchBackupTab('drive')"
-        style="padding:11px;font-family:var(--cd);font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;border:none;background:var(--yellow);color:var(--black);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;border-right:1px solid var(--black)">
-        <i class="ti ti-brand-google-drive" style="font-size:16px"></i> Google Drive
-      </button>
-      <button id="btab-json" onclick="switchBackupTab('json')"
-        style="padding:11px;font-family:var(--cd);font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;border:none;background:transparent;color:#666;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">
-        <i class="ti ti-file-code" style="font-size:16px"></i> JSON 파일
-      </button>
-    </div>
-
-    <!-- ── GOOGLE DRIVE 탭 ── -->
-    <div id="btab-drive-body">
-
-      <!-- 연결 안 된 상태 -->
-      <div id="gd-disconnected">
-        <div style="padding:20px 16px;border-bottom:2px solid var(--black);background:var(--black)">
-          <div style="font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#666;margin-bottom:4px">GOOGLE DRIVE</div>
-          <div style="font-family:var(--cd);font-size:20px;font-weight:900;text-transform:uppercase;color:var(--yellow);line-height:1">자동 백업 연동</div>
+      <div class="s-hd"><div class="s-hd-lbl">BACKUP</div><div class="s-hd-title">전체 데이터 백업</div></div>
+      <div class="fsec">
+        <div style="font-size:13px;color:var(--black);line-height:1.7;margin-bottom:4px">사진 포함 전체 데이터를 JSON 파일로 저장해요.</div>
+        <div style="font-size:11px;color:var(--gray-dk);margin-bottom:14px">다른 기기/브라우저에서도 완벽히 복원돼요.</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
+          <button class="btn-p" onclick="exportAll()"><i class="ti ti-download"></i> JSON 백업 저장</button>
+          <button class="btn-o" style="width:100%;justify-content:center" onclick="document.getElementById('import-inp').click()"><i class="ti ti-upload"></i> JSON 백업 불러오기</button>
         </div>
-
-        <!-- 단계 표시 -->
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;background:var(--black);border-bottom:1px solid #222" id="gd-steps">
-          <div style="padding:8px 0;text-align:center;border-right:1px solid #222" id="gd-step1">
-            <div style="font-family:var(--cd);font-size:16px;font-weight:900;color:var(--yellow)">1</div>
-            <div style="font-family:var(--cd);font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#888;margin-top:2px">앱 호스팅</div>
-          </div>
-          <div style="padding:8px 0;text-align:center;border-right:1px solid #222" id="gd-step2">
-            <div style="font-family:var(--cd);font-size:16px;font-weight:900;color:#444">2</div>
-            <div style="font-family:var(--cd);font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#555;margin-top:2px">Client ID</div>
-          </div>
-          <div style="padding:8px 0;text-align:center" id="gd-step3">
-            <div style="font-family:var(--cd);font-size:16px;font-weight:900;color:#444">3</div>
-            <div style="font-family:var(--cd);font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#555;margin-top:2px">연결</div>
-          </div>
+        <input type="file" id="import-inp" accept=".json" style="display:none" onchange="importBackup(this)">
+        <div id="import-st" style="font-family:var(--cd);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-dk)"></div>
+      </div>
+      <div class="fsec">
+        <label class="flbl">현재 저장 현황</label>
+        <div id="s-stats"></div>
+      </div>
+      <div class="s-hd dark"><div class="s-hd-lbl">ADVANCED</div><div class="s-hd-title">Google Drive 연동</div></div>
+      <div class="fsec">
+        <div id="gd-disconnected">
+          <div style="font-size:13px;color:var(--black);line-height:1.7;margin-bottom:14px">Google Drive에 연결하면 <strong>내 드라이브 → COLLECTORY</strong> 폴더에 자동 저장돼요.</div>
+          <label class="flbl">Google OAuth Client ID <a href="https://console.cloud.google.com" target="_blank" style="color:#1D9E75;font-size:9px;margin-left:4px">발급 가이드 →</a></label>
+          <input type="text" class="finp" id="gd-client-id" placeholder="123456789-abcdef.apps.googleusercontent.com" style="font-size:11px;margin-bottom:8px" oninput="if(this.value.trim())localStorage.setItem('gd_client_id',this.value.trim())">
+          <div style="font-size:11px;color:var(--gray-dk);margin-bottom:12px">입력하면 자동 저장돼요.</div>
+          <button class="btn-p" onclick="gdConnect()" id="gd-connect-btn"><i class="ti ti-brand-google"></i> Google 계정으로 연결</button>
         </div>
-
-        <!-- 현재 앱 URL 표시 -->
-        <div class="form-sec" style="background:var(--gray)">
-          <label class="form-lbl">현재 앱 URL (Console에 등록 필요)</label>
-          <div style="display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--black);background:var(--white);font-size:11px;word-break:break-all" id="gd-current-url"></div>
-          <div style="font-size:11px;color:var(--gray-dark);margin-top:6px;line-height:1.5">
-            Google Console → 승인된 JavaScript 출처에 <strong>위 URL의 출처 부분</strong>만 입력하면 돼요.<br>
-            예: <code style="background:var(--black);color:var(--yellow);padding:1px 5px;font-size:10px">https://yourname.github.io</code>
-          </div>
-        </div>
-
-        <div class="form-sec">
-          <div style="font-size:13px;color:var(--black);line-height:1.7;margin-bottom:16px">
-            Google Drive에 연결하면 백업 파일이 <strong>내 드라이브 → COLLECTORY</strong> 폴더에 자동으로 저장돼요.
-            다른 기기에서도 같은 계정으로 불러올 수 있어요.
-          </div>
-
-          <!-- Client ID 입력 -->
-          <label class="form-lbl">Google OAuth Client ID <span style="color:#1D9E75;font-size:9px">— 아래 가이드 참고</span></label>
-          <input type="text" class="form-inp" id="gd-client-id"
-            placeholder="123456789-abcdef.apps.googleusercontent.com"
-            style="font-size:11px;margin-bottom:8px">
-          <div style="font-size:11px;color:var(--gray-dark);line-height:1.5;margin-bottom:14px" id="gd-client-id-hint">
-            입력하면 자동 저장돼요. 다음에 앱을 열 때 다시 입력하지 않아도 돼요.
-          </div>
-          <button class="primary-btn" onclick="gdConnect()" id="gd-connect-btn">
-            <i class="ti ti-brand-google"></i> Google 계정으로 연결
-          </button>
-        </div>
-
-        <!-- 발급 가이드 — 아코디언 -->
-        <div style="border-top:2px solid var(--black)">
-          <button onclick="toggleGuide()" id="guide-toggle"
-            style="width:100%;padding:14px 16px;background:var(--black);border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-family:var(--cd);font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow)">
-            <span><i class="ti ti-help-circle" style="font-size:14px;margin-right:6px"></i> Client ID 발급 가이드 (5분)</span>
-            <i class="ti ti-chevron-down" id="guide-chevron" style="font-size:16px;transition:transform .2s"></i>
-          </button>
-          <div id="guide-body" style="display:none;background:var(--gray);padding:16px;border-top:1px solid var(--black)">
-
-            <div style="font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--black);margin-bottom:6px">STEP 1 — 프로젝트 생성</div>
-            <ol style="font-size:12px;color:var(--black);line-height:2;padding-left:16px;margin-bottom:14px">
-              <li><a href="https://console.cloud.google.com" target="_blank" style="color:#1D9E75;font-weight:700;text-decoration:none">console.cloud.google.com</a> 접속 → Google 로그인</li>
-              <li>상단 드롭다운 → <strong>새 프로젝트</strong> → 이름: <code style="background:var(--black);color:var(--yellow);padding:1px 5px">COLLECTORY</code> → 만들기</li>
-            </ol>
-
-            <div style="font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--black);margin-bottom:6px">STEP 2 — Drive API 활성화</div>
-            <ol style="font-size:12px;color:var(--black);line-height:2;padding-left:16px;margin-bottom:14px">
-              <li>좌측 메뉴 → API 및 서비스 → <strong>라이브러리</strong></li>
-              <li>검색: <code style="background:var(--black);color:var(--yellow);padding:1px 5px">Google Drive API</code> → <strong>사용 설정</strong></li>
-            </ol>
-
-            <div style="font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--black);margin-bottom:6px">STEP 3 — OAuth 동의 화면</div>
-            <ol style="font-size:12px;color:var(--black);line-height:2;padding-left:16px;margin-bottom:14px">
-              <li>API 및 서비스 → <strong>OAuth 동의 화면</strong></li>
-              <li>User Type: <strong>외부</strong> → 만들기</li>
-              <li>앱 이름: <code style="background:var(--black);color:var(--yellow);padding:1px 5px">COLLECTORY</code> / 이메일 입력 → 저장 후 계속</li>
-              <li>범위, 테스트 사용자 → 모두 건너뜀 → 완료</li>
-            </ol>
-
-            <div style="font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--black);margin-bottom:6px">STEP 4 — Client ID 생성</div>
-            <ol style="font-size:12px;color:var(--black);line-height:2;padding-left:16px;margin-bottom:14px">
-              <li>API 및 서비스 → <strong>사용자 인증 정보</strong> → + 사용자 인증 정보 만들기</li>
-              <li><strong>OAuth 클라이언트 ID</strong> 선택</li>
-              <li>애플리케이션 유형: <strong>웹 애플리케이션</strong></li>
-              <li>승인된 JavaScript 출처 → <strong>URI 추가</strong></li>
-              <li>위에 표시된 앱 URL의 출처 입력 (예: <code style="background:var(--black);color:var(--yellow);padding:1px 4px;font-size:10px">https://yourname.github.io</code>)</li>
-              <li><strong>만들기</strong> → 클라이언트 ID 복사</li>
-              <li>위 입력란에 붙여넣기 후 연결 클릭 🎉</li>
-            </ol>
-
-            <div style="padding:10px 12px;background:var(--yellow);border:1px solid var(--black);font-size:11px;line-height:1.6">
-              <strong>완전 무료예요.</strong> 개인 Google Drive 15GB를 사용하며 요금이 없어요.<br>
-              "앱 확인되지 않음" 경고 → <strong>고급 → 계속</strong> 클릭하면 돼요 (본인 앱이라 안전해요).
+        <div id="gd-connected" style="display:none">
+          <div class="gd-row">
+            <div class="gd-av" id="gd-avatar">G</div>
+            <div style="flex:1;min-width:0">
+              <div class="gd-name" id="gd-user-name">연결됨</div>
+              <div class="gd-email" id="gd-user-email"></div>
             </div>
+            <button onclick="gdDisconnect()" class="btn-o" style="padding:5px 10px;flex-shrink:0">해제</button>
           </div>
-        </div>
-      </div>
-
-      <!-- 연결된 상태 -->
-      <div id="gd-connected" style="display:none">
-        <div style="padding:14px 16px;border-bottom:1px solid var(--black);background:var(--black);display:flex;align-items:center;gap:12px">
-          <div id="gd-avatar" style="width:36px;height:36px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-family:var(--cd);font-size:14px;font-weight:900;color:var(--black);flex-shrink:0">G</div>
-          <div>
-            <div id="gd-user-name" style="font-family:var(--cd);font-size:13px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--white)">연결됨</div>
-            <div id="gd-user-email" style="font-size:11px;color:#888;margin-top:1px"></div>
+          <div id="gd-backup-info" style="font-size:12px;color:var(--gray-dk);margin-bottom:12px"></div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
+            <button class="btn-p" onclick="gdBackupNow()" id="gd-backup-btn"><i class="ti ti-cloud-upload"></i> Drive에 지금 백업</button>
+            <button class="btn-o" style="width:100%;justify-content:center" onclick="gdListBackups()"><i class="ti ti-folder-open"></i> Drive 백업 목록</button>
           </div>
-          <button onclick="gdDisconnect()"
-            style="margin-left:auto;background:transparent;border:1px solid #333;color:#666;font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;cursor:pointer">
-            연결 해제
-          </button>
-        </div>
-
-        <!-- 드라이브 백업 현황 -->
-        <div class="form-sec">
-          <label class="form-lbl">Drive 백업 현황</label>
-          <div id="gd-backup-info" style="font-size:13px;color:var(--black);line-height:1.8;margin-bottom:14px">확인 중...</div>
-          <button class="primary-btn" onclick="gdBackupNow()" id="gd-backup-btn">
-            <i class="ti ti-cloud-upload"></i> 지금 백업
-          </button>
-        </div>
-
-        <div class="form-sec">
-          <label class="form-lbl">Drive에서 복원</label>
-          <div style="font-size:12px;color:var(--gray-dark);line-height:1.6;margin-bottom:10px">
-            Drive의 COLLECTORY 폴더에서 백업 파일을 선택해 복원해요.
-          </div>
-          <button class="outline-btn" style="width:100%;justify-content:center" onclick="gdListBackups()">
-            <i class="ti ti-folder-open"></i> Drive 백업 목록 보기
-          </button>
-          <div id="gd-backup-list" style="margin-top:10px;display:flex;flex-direction:column;gap:6px"></div>
-        </div>
-
-        <!-- 자동 백업 설정 -->
-        <div class="form-sec">
-          <label class="form-lbl">자동 백업</label>
-          <label style="display:flex;align-items:center;gap:12px;cursor:pointer;padding:10px 12px;border:1px solid var(--black);background:var(--white)">
-            <input type="checkbox" id="gd-auto-toggle" onchange="toggleAutoBackup(this.checked)"
-              style="width:18px;height:18px;accent-color:var(--black);cursor:pointer">
-            <span style="font-family:var(--cd);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase">앱 실행 시 자동 백업</span>
+          <div id="gd-backup-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 12px;border:1px solid var(--black);background:var(--white)">
+            <input type="checkbox" id="gd-auto-toggle" onchange="toggleAutoBackup(this.checked)" style="width:16px;height:16px;accent-color:var(--black);cursor:pointer">
+            <span style="font-family:var(--cd);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase">앱 실행 시 자동 백업</span>
           </label>
-          <div style="font-size:11px;color:var(--gray-dark);margin-top:6px;line-height:1.5">활성화하면 앱을 열 때마다 Drive에 자동으로 백업해요.</div>
         </div>
       </div>
-    </div>
-
-    <!-- ── JSON 파일 탭 ── -->
-    <div id="btab-json-body" style="display:none">
-
-      <div style="padding:18px 16px;border-bottom:2px solid var(--black);background:var(--yellow)">
-        <div style="font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--black);opacity:.6;margin-bottom:4px">EXPORT</div>
-        <div style="font-family:var(--cd);font-size:20px;font-weight:900;text-transform:uppercase;color:var(--black);line-height:1">JSON 내보내기</div>
-      </div>
-
-      <div class="form-sec">
-        <div style="font-size:13px;color:var(--black);line-height:1.7;margin-bottom:14px">
-          모든 컬렉션과 사진을 포함한 JSON 파일로 저장해요.
-          드라이브, 메일, 에어드롭 등으로 보관하거나 다른 기기에서 불러올 수 있어요.
-        </div>
-        <button class="primary-btn" onclick="exportAll()">
-          <i class="ti ti-download"></i> 전체 백업 저장 (.json)
-        </button>
-      </div>
-
-      <div class="form-sec">
-        <label class="form-lbl">컬렉션 선택 내보내기</label>
-        <div id="export-col-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px"></div>
-        <button class="outline-btn" style="width:100%;justify-content:center" onclick="exportSelected()">
-          <i class="ti ti-download"></i> 선택한 컬렉션만 저장
-        </button>
-      </div>
-
-      <div style="padding:18px 16px;border-bottom:2px solid var(--black);border-top:2px solid var(--black);background:var(--black)">
-        <div style="font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#666;margin-bottom:4px">IMPORT</div>
-        <div style="font-family:var(--cd);font-size:20px;font-weight:900;text-transform:uppercase;color:var(--yellow);line-height:1">JSON 가져오기</div>
-      </div>
-
-      <div class="form-sec">
-        <div style="font-size:13px;color:var(--black);line-height:1.7;margin-bottom:14px">
-          이전에 내보낸 JSON 파일을 불러와요.
-          기존 데이터는 유지되고, 새 항목만 추가돼요.
-        </div>
-        <div class="photo-zone" style="height:100px;border-style:dashed" onclick="document.getElementById('import-file').click()">
-          <div class="photo-hint">
-            <i class="ti ti-file-import" style="font-size:28px;color:var(--gray-dark)"></i>
-            <span class="upload-txt">JSON 파일 선택</span>
-          </div>
-        </div>
-        <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importBackup(this)">
-        <div id="import-status" style="font-family:var(--cd);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-dark);margin-top:8px"></div>
-      </div>
-
-      <div class="form-sec">
-        <label class="form-lbl">현재 저장 현황</label>
-        <div id="backup-stats" style="font-size:13px;color:var(--black);line-height:1.8"></div>
-      </div>
-
-      <div style="height:32px"></div>
-    </div>
-
-  </div>
-</div>
-
-<!-- Collection sidebar panel -->
-<div class="col-panel" id="col-panel">
-  <div class="col-panel-backdrop" onclick="closeColPanel()"></div>
-  <div class="col-panel-inner">
-    <div class="col-panel-head">
-      <span class="col-panel-head-txt">컬렉션</span>
-      <button class="col-panel-close" onclick="closeColPanel()"><i class="ti ti-x"></i></button>
-    </div>
-    <div class="col-list-wrap" id="col-list-wrap"></div>
-    <button class="col-add-btn" onclick="closeColPanel();openNewColPanel()">
-      <i class="ti ti-plus" style="font-size:14px"></i> 새 컬렉션
-    </button>
-  </div>
-</div>
-
-<!-- Card print modal -->
-<div class="print-modal-backdrop" id="print-modal">
-  <div class="print-modal">
-    <div class="pm-header">
-      <button class="pm-close" onclick="closePrintModal()"><i class="ti ti-x"></i></button>
-      <span class="pm-title">카드 저장 & 인쇄</span>
-    </div>
-    <div class="print-card-preview" id="print-card-content"></div>
-    <div class="pm-actions">
-      <button class="pm-act" onclick="saveCardImage()"><i class="ti ti-download"></i> 이미지 저장</button>
-      <button class="pm-act" onclick="printCard()"><i class="ti ti-printer"></i> 인쇄하기</button>
+      <div style="height:40px"></div>
     </div>
   </div>
+
+  <!-- Card print modal -->
+  <div class="modal-bg" id="print-modal">
+    <div class="modal-box">
+      <div class="modal-hd">
+        <button class="modal-x" onclick="closePrintModal()"><i class="ti ti-x"></i></button>
+        <span class="modal-ttl">카드 저장 & 인쇄</span>
+      </div>
+      <div id="print-card"></div>
+      <div class="modal-acts">
+        <button class="modal-act" onclick="saveCardImage()"><i class="ti ti-download"></i> 이미지 저장</button>
+        <button class="modal-act" onclick="printCard()"><i class="ti ti-printer"></i> 인쇄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collection drawer -->
+  <div class="drawer-wrap" id="drawer-wrap">
+    <div class="drawer-bd" onclick="closeDrawer()"></div>
+    <div class="drawer">
+      <div class="drawer-hd">
+        <span class="drawer-hd-txt">컬렉션</span>
+        <button class="drawer-x" onclick="closeDrawer()"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="drawer-list" id="drawer-list"></div>
+      <button class="drawer-add" onclick="closeDrawer();openPanel('panel-newcol')"><i class="ti ti-plus" style="font-size:14px"></i> 새 컬렉션</button>
+    </div>
+  </div>
+
 </div>
 
 <script>
-// ══════════════════════════════════════════
-// IndexedDB
-// ══════════════════════════════════════════
-const DB_NAME = 'collectory', DB_VER = 1;
+const DB_NAME='collectory',DB_VER=1;
 let db;
+function openDB(){return new Promise((res,rej)=>{const req=indexedDB.open(DB_NAME,DB_VER);req.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains('collections'))d.createObjectStore('collections',{keyPath:'id',autoIncrement:true});if(!d.objectStoreNames.contains('items')){const s=d.createObjectStore('items',{keyPath:'id',autoIncrement:true});s.createIndex('col','col',{unique:false});}};req.onsuccess=e=>{db=e.target.result;res(db)};req.onerror=()=>rej(req.error)});}
+function dbGetAll(s){return new Promise((r,j)=>{const tx=db.transaction(s,'readonly');const q=tx.objectStore(s).getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});}
+function dbPut(s,d){return new Promise((r,j)=>{const tx=db.transaction(s,'readwrite');const q=tx.objectStore(s).put(d);q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});}
+function dbAdd(s,d){return new Promise((r,j)=>{const tx=db.transaction(s,'readwrite');const q=tx.objectStore(s).add(d);q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});}
+function dbDelete(s,id){return new Promise((r,j)=>{const tx=db.transaction(s,'readwrite');const q=tx.objectStore(s).delete(id);q.onsuccess=()=>r();q.onerror=()=>j(q.error)});}
 
-function openDB() {
-  return new Promise((res, rej) => {
-    const req = indexedDB.open(DB_NAME, DB_VER);
-    req.onupgradeneeded = e => {
-      const d = e.target.result;
-      if (!d.objectStoreNames.contains('collections')) {
-        d.createObjectStore('collections', { keyPath: 'id', autoIncrement: true });
-      }
-      if (!d.objectStoreNames.contains('items')) {
-        const s = d.createObjectStore('items', { keyPath: 'id', autoIncrement: true });
-        s.createIndex('col', 'col', { unique: false });
-      }
-    };
-    req.onsuccess = e => { db = e.target.result; res(db); };
-    req.onerror = () => rej(req.error);
-  });
-}
+let cols=[],items=[],curCol=null,curTab='card';
+let calY=new Date().getFullYear(),calM=new Date().getMonth();
+let addPhoto=null,selEm='📷',selBg=0,openDetId=null,printId=null;
+const EMOJIS=['☕','🍵','🧋','🍺','🥤','🍰','🍩','🌸','🌼','🪧','🔤','🎨','📷','🎵','📚','✏️','🪴','🧸','🎁','💊','🍄','🌿','🦋','🐚','🫖','🍜','🍣','🍕','🥐','🧇','🍷','🪨','🗝️','🧲','🔮','🎞️','🌊','🏔️','🧩','🎪','🧷'];
+const BGS=['#E8E0D0','#D0E8D8','#D0D8E8','#E8D0D0','#E8E8D0','#E0D0E8','#D0E8E8','#F0E8D0','#E8F0D0','#D8D0E8'];
 
-function dbGetAll(store) {
-  return new Promise((res, rej) => {
-    const tx = db.transaction(store, 'readonly');
-    const req = tx.objectStore(store).getAll();
-    req.onsuccess = () => res(req.result);
-    req.onerror = () => rej(req.error);
-  });
-}
-
-function dbPut(store, data) {
-  return new Promise((res, rej) => {
-    const tx = db.transaction(store, 'readwrite');
-    const req = tx.objectStore(store).put(data);
-    req.onsuccess = () => res(req.result);
-    req.onerror = () => rej(req.error);
-  });
-}
-
-function dbAdd(store, data) {
-  return new Promise((res, rej) => {
-    const tx = db.transaction(store, 'readwrite');
-    const req = tx.objectStore(store).add(data);
-    req.onsuccess = () => res(req.result);
-    req.onerror = () => rej(req.error);
-  });
-}
-
-function dbDelete(store, id) {
-  return new Promise((res, rej) => {
-    const tx = db.transaction(store, 'readwrite');
-    const req = tx.objectStore(store).delete(id);
-    req.onsuccess = () => res();
-    req.onerror = () => rej(req.error);
-  });
-}
-
-// ══════════════════════════════════════════
-// State
-// ══════════════════════════════════════════
-let collections = [];
-let items = [];
-let curColId = null;
-let curTab = 'card';
-let calYear = new Date().getFullYear();
-let calMonth = new Date().getMonth();
-let addPhotoData = null;
-let selEmoji = '📷';
-let selBgIdx = 0;
-let openDetailItemId = null;
-let printItemId = null;
-
-const EMOJIS = ['☕','🍵','🧋','🍺','🥤','🍰','🍩','🌸','🌼','🪧','🔤','🎨','📷','🎵','📚','✏️','🪴','🧸','🎁','💊','🍄','🌿','🦋','🐚','🫖','🍜','🍣','🍕','🥐','🧇','🍷','🪨','🗝️','🧲','🔮','🎞️','🌊','🏔️','🧩'];
-const BG_COLORS = ['#E8E0D0','#D0E8D8','#D0D8E8','#E8D0D0','#E8E8D0','#E0D0E8','#D0E8E8','#F0E8D0','#E8F0D0','#D8D0E8'];
-
-// ══════════════════════════════════════════
-// Init
-// ══════════════════════════════════════════
-async function init() {
+async function init(){
   await openDB();
-  collections = await dbGetAll('collections');
-  items = await dbGetAll('items');
-
-  // Seed default collections if empty
-  if (collections.length === 0) {
-    const defaults = [
-      { name: '커피 수집', emoji: '☕', bg: '#E8E0D0' },
-      { name: '간판 수집', emoji: '🪧', bg: '#E8E8D0' },
-      { name: '티백 수집', emoji: '🫖', bg: '#D0E8D8' },
-      { name: '꽃 수집',   emoji: '🌸', bg: '#E8D0D0' },
-    ];
-    for (const d of defaults) {
-      const id = await dbAdd('collections', d);
-      collections.push({ ...d, id });
-    }
-  }
-
-  curColId = collections[0].id;
+  cols=await dbGetAll('collections');
+  items=await dbGetAll('items');
+  curCol=cols.length?cols[0].id:null;
   renderAll();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._ip=e;if(!localStorage.getItem('instDismissed'))document.getElementById('inst-banner').style.display='flex';});
+  document.getElementById('inst-btn').onclick=async()=>{if(window._ip){window._ip.prompt();const{outcome}=await window._ip.userChoice;if(outcome==='accepted')document.getElementById('inst-banner').style.display='none';}};
+  setTimeout(checkAutoReminder,3000);
+}
+function dismissInstall(){localStorage.setItem('instDismissed','1');document.getElementById('inst-banner').style.display='none';}
 
-  // Service worker
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  }
+function colOf(id){return cols.find(c=>c.id===id);}
+function myItems(){return items.filter(it=>it.col===curCol);}
 
-  // Install prompt
-  window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault();
-    window._installPrompt = e;
-    if (!localStorage.getItem('installDismissed')) {
-      document.getElementById('install-banner').style.display = 'flex';
-    }
-  });
+function renderAll(){renderBotNav();renderHero();renderContent();}
 
-  document.getElementById('install-btn').addEventListener('click', async () => {
-    if (window._installPrompt) {
-      window._installPrompt.prompt();
-      const { outcome } = await window._installPrompt.userChoice;
-      if (outcome === 'accepted') document.getElementById('install-banner').style.display = 'none';
-    }
+function renderBotNav(){
+  const nav=document.getElementById('bot-nav');nav.innerHTML='';
+  cols.forEach(col=>{
+    const btn=document.createElement('button');btn.className='bnav-btn'+(col.id===curCol?' active':'');
+    btn.innerHTML=`<span class="bnav-em">${col.emoji}</span><span class="bnav-lbl">${col.name}</span>`;
+    btn.onclick=()=>selectCol(col.id);nav.appendChild(btn);
   });
 }
+function selectCol(id){curCol=id;renderAll();closeDrawer();}
 
-function dismissInstall() {
-  localStorage.setItem('installDismissed', '1');
-  document.getElementById('install-banner').style.display = 'none';
+function renderHero(){
+  const col=colOf(curCol);
+  if(!col){document.getElementById('hero-title').textContent='COLLECTORY';document.getElementById('hero-count').textContent='컬렉션을 만들어보세요';document.getElementById('tb-col-txt').textContent='컬렉션 선택';return;}
+  document.getElementById('hero-title').textContent=col.emoji+' '+col.name;
+  document.getElementById('hero-count').textContent=myItems().length+' OBJECTS';
+  document.getElementById('tb-col-txt').textContent=col.emoji+' '+col.name;
 }
 
-// ══════════════════════════════════════════
-// Helpers
-// ══════════════════════════════════════════
-function colOf(id) { return collections.find(c => c.id === id); }
-function myItems() { return items.filter(it => it.col === curColId); }
-
-function renderAll() {
-  renderBottomNav();
-  renderHero();
+function switchTab(tab){
+  curTab=tab;
+  ['card','cal','stats'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('active',t===tab));
   renderContent();
 }
 
-// ══════════════════════════════════════════
-// Bottom nav
-// ══════════════════════════════════════════
-function renderBottomNav() {
-  const nav = document.getElementById('bottom-nav');
-  nav.innerHTML = '';
-  collections.forEach(col => {
-    const btn = document.createElement('button');
-    btn.className = 'bnav-btn' + (col.id === curColId ? ' active' : '');
-    btn.innerHTML = `<span class="bnav-emoji">${col.emoji}</span><span class="bnav-label">${col.name}</span>`;
-    btn.onclick = () => selectCol(col.id);
-    nav.appendChild(btn);
-  });
-  const addBtn = document.createElement('button');
-  addBtn.className = 'bnav-add';
-  addBtn.innerHTML = '<i class="ti ti-plus"></i>';
-  addBtn.onclick = openNewColPanel;
-  nav.appendChild(addBtn);
-}
-
-function selectCol(id) {
-  curColId = id;
-  renderAll();
-  closeColPanel();
-}
-
-// ══════════════════════════════════════════
-// Hero
-// ══════════════════════════════════════════
-function renderHero() {
-  const col = colOf(curColId);
-  if (!col) return;
-  document.getElementById('hero-title').textContent = col.emoji + ' ' + col.name;
-  document.getElementById('hero-count').textContent = myItems().length + ' OBJECTS';
-  document.getElementById('tb-col-name').innerHTML = col.emoji + ' ' + col.name + ' <i class="ti ti-chevron-down" style="font-size:12px;margin-left:4px"></i>';
-}
-
-// ══════════════════════════════════════════
-// Tab switching
-// ══════════════════════════════════════════
-function switchTab(tab) {
-  curTab = tab;
-  ['card','cal','stats'].forEach(t => {
-    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
-  });
-  renderContent();
-}
-
-function renderContent() {
-  if (curTab === 'card') renderCards();
-  else if (curTab === 'cal') renderCalendar();
+function renderContent(){
+  if(!curCol){
+    document.getElementById('main').innerHTML=`<div class="empty"><div class="empty-em">📦</div><div class="empty-txt">아직 컬렉션이 없어요.<br>아래 + 버튼으로 만들어보세요!</div><button class="btn-p" style="max-width:200px;margin:0 auto" onclick="openPanel('panel-newcol')"><i class="ti ti-plus"></i> 컬렉션 만들기</button></div>`;
+    return;
+  }
+  if(curTab==='card')renderCards();
+  else if(curTab==='cal')renderCalendar();
   else renderStats();
 }
 
-// ══════════════════════════════════════════
-// Card view
-// ══════════════════════════════════════════
-function renderCards() {
-  const its = myItems();
-  const col = colOf(curColId);
-  const c = document.getElementById('main-content');
-  if (!its.length) {
-    c.innerHTML = `<div class="empty"><div class="empty-em">${col.emoji}</div><div class="empty-txt">아직 오브젝트 없음<br>+ 버튼으로 첫 번째 추가</div></div>`;
-    return;
-  }
-  const grid = document.createElement('div');
-  grid.className = 'card-grid';
-  its.sort((a, b) => b.date.localeCompare(a.date)).forEach(it => {
-    const card = document.createElement('div');
-    card.className = 'coll-card';
-    const imgH = it.photo
-      ? `<img class="c-img" src="${it.photo}" alt="">`
-      : `<div class="card-img-ph" style="background:${col.bg}">${it.emoji}</div>`;
-    const tagH = it.tag ? `<div class="card-tag">${it.tag}</div>` : '';
-    card.innerHTML = `${imgH}
-      <button class="card-dl-btn" onclick="event.stopPropagation();openPrintModal(${it.id})" aria-label="저장/인쇄">
-        <i class="ti ti-download"></i>
-      </button>
-      <div class="card-body">
-        <div class="card-date">${it.date}</div>
-        <div class="card-msg">${it.msg || ''}</div>
-        ${tagH}
-        <div class="card-loc"><i class="ti ti-map-pin" style="font-size:10px"></i> ${it.loc || ''}</div>
-      </div>`;
-    card.querySelector('.card-body').onclick = () => openDetail(it.id);
+function renderCards(){
+  const its=myItems();const col=colOf(curCol);const c=document.getElementById('main');
+  if(!its.length){c.innerHTML=`<div class="empty"><div class="empty-em" style="font-family:sans-serif">${col.emoji}</div><div class="empty-txt">아직 오브젝트 없음<br>+ 버튼으로 첫 번째 추가</div></div>`;return;}
+  const grid=document.createElement('div');grid.className='card-grid';
+  its.sort((a,b)=>b.date.localeCompare(a.date)).forEach(it=>{
+    const card=document.createElement('div');card.className='c-card';
+    const imgH=it.photo?`<img class="c-img" src="${it.photo}" alt="">`:`<div class="c-img-ph" style="background:${col.bg}">${it.emoji}</div>`;
+    const tagH=it.tag?`<div class="c-tag">${it.tag}</div>`:'';
+    card.innerHTML=`${imgH}<button class="c-dl" onclick="event.stopPropagation();openPrintModal(${it.id})" aria-label="저장"><i class="ti ti-download"></i></button><div class="c-body"><div class="c-date">${it.date}</div><div class="c-msg">${it.msg||''}</div>${tagH}<div class="c-loc"><i class="ti ti-map-pin" style="font-size:10px"></i>${it.loc||''}</div></div>`;
+    card.querySelector('.c-body').onclick=()=>openDetail(it.id);
     grid.appendChild(card);
   });
-  c.innerHTML = '';
-  c.appendChild(grid);
+  c.innerHTML='';c.appendChild(grid);
 }
 
-// ══════════════════════════════════════════
-// Calendar view
-// ══════════════════════════════════════════
-const DOWS = ['일','월','화','수','목','금','토'];
-
-function renderCalendar() {
-  const col = colOf(curColId);
-  const its = myItems();
-  const c = document.getElementById('main-content');
-  c.innerHTML = '';
-
-  const hdr = document.createElement('div');
-  hdr.className = 'cal-header';
-  hdr.innerHTML = `<span class="cal-month">${calYear}년 ${calMonth+1}월</span>
-    <div class="cal-navs">
-      <button class="cal-nav" onclick="chMonth(-1)">‹</button>
-      <button class="cal-nav" onclick="chMonth(1)">›</button>
-    </div>`;
-  c.appendChild(hdr);
-
-  const grid = document.createElement('div');
-  grid.className = 'cal-grid-wrap';
-  DOWS.forEach(d => {
-    const l = document.createElement('div');
-    l.className = 'cal-dl';
-    l.textContent = d;
-    grid.appendChild(l);
-  });
-
-  const first = new Date(calYear, calMonth, 1);
-  const dow = first.getDay();
-  const dim = new Date(calYear, calMonth + 1, 0).getDate();
-  const prevDim = new Date(calYear, calMonth, 0).getDate();
-  const today = new Date();
-
-  for (let i = 0; i < dow; i++) {
-    const cell = document.createElement('div');
-    cell.className = 'cal-cell other';
-    cell.innerHTML = `<div class="cal-date-n">${prevDim - dow + 1 + i}</div>`;
+const DOWS=['일','월','화','수','목','금','토'];
+function renderCalendar(){
+  const col=colOf(curCol);const its=myItems();const c=document.getElementById('main');c.innerHTML='';
+  const hd=document.createElement('div');hd.className='cal-hd';
+  hd.innerHTML=`<span class="cal-mo">${calY}년 ${calM+1}월</span><div class="cal-navs"><button class="cal-nav" onclick="chMo(-1)">‹</button><button class="cal-nav" onclick="chMo(1)">›</button></div>`;c.appendChild(hd);
+  const grid=document.createElement('div');grid.className='cal-grid';
+  DOWS.forEach(d=>{const l=document.createElement('div');l.className='cal-dl';l.textContent=d;grid.appendChild(l);});
+  const first=new Date(calY,calM,1);const dow=first.getDay();const dim=new Date(calY,calM+1,0).getDate();const prevDim=new Date(calY,calM,0).getDate();const today=new Date();
+  for(let i=0;i<dow;i++){const cell=document.createElement('div');cell.className='cal-cell other';cell.innerHTML=`<div class="cal-dn">${prevDim-dow+1+i}</div>`;grid.appendChild(cell);}
+  for(let d=1;d<=dim;d++){
+    const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayIts=its.filter(it=>it.date===ds);
+    const cell=document.createElement('div');
+    const isT=calY===today.getFullYear()&&calM===today.getMonth()&&d===today.getDate();
+    cell.className='cal-cell'+(isT?' today':'')+(dayIts.length?' has-it':'');
+    cell.innerHTML=`<div class="cal-dn">${d}</div>`;
+    if(dayIts.length){const it=dayIts[0];if(it.photo){const im=document.createElement('img');im.src=it.photo;im.className='cal-ci';cell.appendChild(im);}else{const ph=document.createElement('div');ph.className='cal-ph';ph.style.background=col.bg;ph.textContent=it.emoji;cell.appendChild(ph);}cell.onclick=()=>openDetail(it.id);}
     grid.appendChild(cell);
   }
-
-  for (let d = 1; d <= dim; d++) {
-    const ds = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const dayIts = its.filter(it => it.date === ds);
-    const cell = document.createElement('div');
-    const isToday = calYear === today.getFullYear() && calMonth === today.getMonth() && d === today.getDate();
-    cell.className = 'cal-cell' + (isToday ? ' today-cell' : '');
-    cell.innerHTML = `<div class="cal-date-n">${d}</div>`;
-    if (dayIts.length) {
-      const it = dayIts[0];
-      if (it.photo) {
-        const im = document.createElement('img');
-        im.src = it.photo;
-        im.className = 'cal-ci';
-        cell.appendChild(im);
-      } else {
-        const ph = document.createElement('div');
-        ph.className = 'cal-ph';
-        ph.style.background = col.bg;
-        ph.textContent = it.emoji;
-        cell.appendChild(ph);
-      }
-      cell.onclick = () => openDetail(it.id);
-    }
-    grid.appendChild(cell);
-  }
-
-  const total = dow + dim;
-  const rem = total % 7 === 0 ? 0 : 7 - (total % 7);
-  for (let i = 1; i <= rem; i++) {
-    const cell = document.createElement('div');
-    cell.className = 'cal-cell other';
-    cell.innerHTML = `<div class="cal-date-n">${i}</div>`;
-    grid.appendChild(cell);
-  }
-
+  const rem=(dow+dim)%7===0?0:7-(dow+dim)%7;
+  for(let i=1;i<=rem;i++){const cell=document.createElement('div');cell.className='cal-cell other';cell.innerHTML=`<div class="cal-dn">${i}</div>`;grid.appendChild(cell);}
   c.appendChild(grid);
 }
+window.chMo=function(d){calM+=d;if(calM>11){calM=0;calY++;}if(calM<0){calM=11;calY--;}renderCalendar();};
 
-window.chMonth = function(d) {
-  calMonth += d;
-  if (calMonth > 11) { calMonth = 0; calYear++; }
-  if (calMonth < 0) { calMonth = 11; calYear--; }
-  renderCalendar();
-};
-
-// ══════════════════════════════════════════
-// Stats view
-// ══════════════════════════════════════════
-function renderStats() {
-  const its = myItems();
-  const c = document.getElementById('main-content');
-  if (!its.length) {
-    c.innerHTML = `<div class="empty"><div class="empty-txt">아이템을 추가하면<br>통계가 표시됩니다</div></div>`;
-    return;
-  }
-
-  const monthCount = {};
-  its.forEach(it => { const m = it.date.slice(0,7); monthCount[m] = (monthCount[m]||0) + 1; });
-  const topMonth = Object.entries(monthCount).sort((a,b) => b[1]-a[1])[0];
-
-  const locCount = {};
-  its.forEach(it => { if (it.loc) locCount[it.loc] = (locCount[it.loc]||0) + 1; });
-  const topLoc = Object.entries(locCount).sort((a,b) => b[1]-a[1])[0];
-
-  const tagCount = {};
-  its.forEach(it => { if (it.tag) tagCount[it.tag] = (tagCount[it.tag]||0) + 1; });
-
-  const sortedMonth = Object.entries(monthCount).sort((a,b) => a[0].localeCompare(b[0])).slice(-6);
-  const sortedLoc = Object.entries(locCount).sort((a,b) => b[1]-a[1]).slice(0,5);
-  const maxM = Math.max(...sortedMonth.map(x => x[1]));
-  const maxL = sortedLoc[0] ? sortedLoc[0][1] : 1;
-
-  let html = `<div class="stats-metrics">
-    <div class="stat-box"><div class="stat-lbl">총 오브젝트</div><div class="stat-num">${its.length}</div></div>
-    <div class="stat-box"><div class="stat-lbl">태그 종류</div><div class="stat-num">${Object.keys(tagCount).length}</div></div>
-    <div class="stat-box" style="grid-column:span 2"><div class="stat-lbl">가장 많은 달</div><div class="stat-num" style="font-size:22px">${topMonth ? topMonth[0].slice(5)+'월' : '—'}</div><div class="stat-sub">${topMonth ? topMonth[1]+'개' : ''}</div></div>
-    <div class="stat-box" style="grid-column:span 2"><div class="stat-lbl">자주 간 장소</div><div class="stat-num" style="font-size:20px">${topLoc ? topLoc[0] : '—'}</div><div class="stat-sub">${topLoc ? topLoc[1]+'회' : ''}</div></div>
+function renderStats(){
+  const its=myItems();const c=document.getElementById('main');
+  if(!its.length){c.innerHTML=`<div class="empty"><div class="empty-txt">아이템을 추가하면<br>통계가 표시됩니다</div></div>`;return;}
+  const mc={};its.forEach(it=>{const m=it.date.slice(0,7);mc[m]=(mc[m]||0)+1;});
+  const topM=Object.entries(mc).sort((a,b)=>b[1]-a[1])[0];
+  const lc={};its.forEach(it=>{if(it.loc)lc[it.loc]=(lc[it.loc]||0)+1;});
+  const topL=Object.entries(lc).sort((a,b)=>b[1]-a[1])[0];
+  const tc={};its.forEach(it=>{if(it.tag)tc[it.tag]=(tc[it.tag]||0)+1;});
+  const sM=Object.entries(mc).sort((a,b)=>a[0].localeCompare(b[0])).slice(-6);
+  const sL=Object.entries(lc).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const mxM=Math.max(...sM.map(x=>x[1]),1),mxL=sL[0]?sL[0][1]:1;
+  let html=`<div class="stats-top">
+    <div class="stat-box"><div class="stat-lbl">총 오브젝트</div><div class="stat-val">${its.length}</div></div>
+    <div class="stat-box"><div class="stat-lbl">태그 종류</div><div class="stat-val">${Object.keys(tc).length}</div></div>
+    <div class="stat-box"><div class="stat-lbl">가장 많은 달</div><div class="stat-val" style="font-size:20px">${topM?topM[0].slice(5)+'월':'—'}</div><div class="stat-sub">${topM?topM[1]+'개':''}</div></div>
+    <div class="stat-box"><div class="stat-lbl">자주 간 장소</div><div class="stat-val" style="font-size:18px">${topL?topL[0]:'—'}</div><div class="stat-sub">${topL?topL[1]+'회':''}</div></div>
   </div>`;
-
-  if (sortedMonth.length) {
-    html += `<div class="chart-block"><div class="chart-heading">월별 수집</div>`;
-    sortedMonth.forEach(([m, cnt]) => {
-      const pct = Math.round((cnt / maxM) * 100);
-      html += `<div class="bar-row"><span class="bar-lbl">${m.slice(5)}월</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span class="bar-n">${cnt}</span></div>`;
-    });
-    html += `</div>`;
-  }
-
-  if (sortedLoc.length) {
-    html += `<div class="chart-block"><div class="chart-heading">장소별 빈도</div>`;
-    sortedLoc.forEach(([loc, cnt]) => {
-      const pct = Math.round((cnt / maxL) * 100);
-      html += `<div class="bar-row"><span class="bar-lbl">${loc}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span class="bar-n">${cnt}</span></div>`;
-    });
-    html += `</div>`;
-  }
-
-  c.innerHTML = html;
+  if(sM.length){html+=`<div class="chart-block"><div class="chart-hd">월별 수집</div>`;sM.forEach(([m,n])=>{const p=Math.round((n/mxM)*100);html+=`<div class="bar-row"><span class="bar-lbl">${m.slice(5)}월</span><div class="bar-track"><div class="bar-fill" style="width:${p}%"></div></div><span class="bar-n">${n}</span></div>`;});html+=`</div>`;}
+  if(sL.length){html+=`<div class="chart-block"><div class="chart-hd">장소별 빈도</div>`;sL.forEach(([loc,n])=>{const p=Math.round((n/mxL)*100);html+=`<div class="bar-row"><span class="bar-lbl">${loc}</span><div class="bar-track"><div class="bar-fill" style="width:${p}%"></div></div><span class="bar-n">${n}</span></div>`;});html+=`</div>`;}
+  c.innerHTML=html;
 }
 
-// ══════════════════════════════════════════
-// Detail panel
-// ══════════════════════════════════════════
-function openDetail(id) {
-  openDetailItemId = id;
-  const it = items.find(x => x.id === id);
-  const col = colOf(it.col);
-  document.getElementById('detail-title-txt').textContent = it.date + ' — ' + (it.loc || '');
-
-  const imgH = it.photo
-    ? `<img src="${it.photo}" style="width:100%;height:100%;object-fit:cover">`
-    : it.emoji;
-  const tagH = it.tag ? `<span class="tag-badge">#${it.tag}</span>` : '—';
-
-  const chipsHtml = collections.map(col => `
-    <button class="col-chip${col.id === it.col ? ' selected' : ''}" data-cid="${col.id}" onclick="moveItem(${id},${col.id})">
-      <span class="col-chip-dot" style="${col.id === it.col ? 'background:var(--black)' : ''}"></span>
-      ${col.emoji} ${col.name}
-    </button>`).join('');
-
-  document.getElementById('detail-body').innerHTML = `
-    <div class="detail-photo" style="background:${col.bg}">${imgH}</div>
-    <div class="detail-row"><span class="detail-key">날짜</span><span class="detail-val">${it.date}</span></div>
-    <div class="detail-row"><span class="detail-key">장소</span><span class="detail-val">${it.loc || '—'}</span></div>
-    <div class="detail-row"><span class="detail-key">태그</span><span class="detail-val">${tagH}</span></div>
-    <div class="detail-row"><span class="detail-key">컬렉션</span><span class="detail-val" id="chips-wrap" style="padding:8px 12px">${chipsHtml}</span></div>
-    <div class="detail-memo">${it.msg || '메모 없음'}</div>
-    <div class="detail-actions">
-      <button class="primary-btn" onclick="openPrintModal(${id});closePanel('panel-detail')">
-        <i class="ti ti-download"></i> 이미지 저장 & 인쇄
-      </button>
-      <button class="outline-btn" style="width:100%;justify-content:center" onclick="closePanel('panel-detail');openPosterPanel()">
-        <i class="ti ti-photo"></i> 전체 포스터로 저장
-      </button>
+function openDetail(id){
+  openDetId=id;const it=items.find(x=>x.id===id);const col=colOf(it.col);
+  document.getElementById('det-title').textContent=it.date+(it.loc?' — '+it.loc:'');
+  const imgH=it.photo?`<img src="${it.photo}" style="width:100%;height:100%;object-fit:cover">`:it.emoji;
+  const tagH=it.tag?`<span class="tag-badge">#${it.tag}</span>`:'—';
+  const chips=cols.map(c=>`<button class="col-chip${c.id===it.col?' sel':''}" data-cid="${c.id}" onclick="moveItem(${id},${c.id})"><span class="col-chip-dot"${c.id===it.col?' style="background:var(--black)"':''}></span>${c.emoji} ${c.name}</button>`).join('');
+  document.getElementById('det-body').innerHTML=`
+    <div class="det-photo" style="background:${col.bg}">${imgH}</div>
+    <div class="det-row"><span class="det-key">날짜</span><span class="det-val">${it.date}</span></div>
+    <div class="det-row"><span class="det-key">장소</span><span class="det-val">${it.loc||'—'}</span></div>
+    <div class="det-row"><span class="det-key">태그</span><span class="det-val">${tagH}</span></div>
+    <div class="det-row"><span class="det-key">컬렉션</span><span class="det-val" id="chips-wrap" style="padding:8px 12px">${chips}</span></div>
+    <div class="det-memo">${it.msg||'메모 없음'}</div>
+    <div class="det-actions">
+      <button class="btn-p" onclick="openPrintModal(${id});closePanel('panel-detail')"><i class="ti ti-download"></i> 이미지 저장 & 인쇄</button>
+      <button class="btn-o" style="width:100%;justify-content:center" onclick="closePanel('panel-detail');openPosterPanel()"><i class="ti ti-photo"></i> 전체 포스터로 저장</button>
     </div>`;
-
   openPanel('panel-detail');
 }
-
-async function moveItem(itemId, newColId) {
-  const it = items.find(x => x.id === itemId);
-  if (!it || it.col === newColId) return;
-  const newCol = colOf(newColId);
-  it.col = newColId;
-  it.emoji = newCol.emoji;
-  await dbPut('items', it);
-
-  const wrap = document.getElementById('chips-wrap');
-  if (wrap) {
-    wrap.querySelectorAll('.col-chip').forEach(btn => {
-      const cid = parseInt(btn.dataset.cid);
-      btn.classList.toggle('selected', cid === newColId);
-      btn.style.background = cid === newColId ? 'var(--yellow)' : '';
-      btn.querySelector('.col-chip-dot').style.background = cid === newColId ? 'var(--black)' : '';
-    });
-  }
-  renderAll();
-  showToast(newCol.emoji + ' ' + newCol.name + ' 으로 이동됨');
+async function moveItem(itemId,newColId){
+  const it=items.find(x=>x.id===itemId);if(!it||it.col===newColId)return;
+  const nc=colOf(newColId);it.col=newColId;it.emoji=nc.emoji;await dbPut('items',it);
+  document.querySelectorAll('#chips-wrap .col-chip').forEach(btn=>{const cid=parseInt(btn.dataset.cid);btn.classList.toggle('sel',cid===newColId);btn.style.background=cid===newColId?'var(--yellow)':'';btn.querySelector('.col-chip-dot').style.background=cid===newColId?'var(--black)':'';});
+  renderAll();showToast(nc.emoji+' '+nc.name+'으로 이동됨');
+}
+async function delItem(){
+  if(!confirm('이 오브젝트를 삭제할까요?'))return;
+  await dbDelete('items',openDetId);items=items.filter(x=>x.id!==openDetId);
+  closePanel('panel-detail');renderAll();
 }
 
-async function deleteCurrentItem() {
-  if (!confirm('이 오브젝트를 삭제할까요?')) return;
-  await dbDelete('items', openDetailItemId);
-  items = items.filter(x => x.id !== openDetailItemId);
-  closePanel('panel-detail');
-  renderAll();
+function doOpenAdd(){
+  addPhoto=null;
+  document.getElementById('add-prev').style.display='none';document.getElementById('add-prev').src='';
+  document.getElementById('add-hint').style.display='flex';
+  document.getElementById('add-date').value=new Date().toISOString().slice(0,10);
+  ['add-loc','add-tag','add-msg'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('gps-msg').textContent='';
+  document.getElementById('panel-add').classList.add('open');
+}
+function handlePhoto(inp){const file=inp.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{addPhoto=e.target.result;const p=document.getElementById('add-prev');p.src=addPhoto;p.style.display='block';document.getElementById('add-hint').style.display='none';};reader.readAsDataURL(file);}
+function getGPS(){const st=document.getElementById('gps-msg');if(!navigator.geolocation){st.textContent='위치 미지원';return;}st.textContent='위치 확인 중...';navigator.geolocation.getCurrentPosition(pos=>{document.getElementById('add-loc').value=`${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;st.textContent='위치 확인 완료';},()=>{st.textContent='권한 필요 — 직접 입력해주세요';});}
+async function submitItem(){
+  const date=document.getElementById('add-date').value;if(!date){alert('날짜를 입력해주세요');return;}
+  if(!curCol){alert('먼저 컬렉션을 선택해주세요');return;}
+  const col=colOf(curCol);
+  const ni={col:curCol,date,emoji:col.emoji,msg:document.getElementById('add-msg').value,loc:document.getElementById('add-loc').value,tag:document.getElementById('add-tag').value,photo:addPhoto};
+  const id=await dbAdd('items',ni);items.push({...ni,id});addPhoto=null;
+  closePanel('panel-add');renderAll();showToast('오브젝트 등록 완료');
 }
 
-// ══════════════════════════════════════════
-// Add item
-// ══════════════════════════════════════════
-function openAddPanel() {
-  addPhotoData = null;
-  document.getElementById('add-photo-preview').style.display = 'none';
-  document.getElementById('add-photo-preview').src = '';
-  document.getElementById('add-photo-hint').style.display = 'flex';
-  document.getElementById('add-date').value = new Date().toISOString().slice(0, 10);
-  document.getElementById('add-loc').value = '';
-  document.getElementById('add-tag').value = '';
-  document.getElementById('add-msg').value = '';
-  document.getElementById('gps-status').textContent = '';
-  openPanel('panel-add');
+function openNewColPanel(){
+  selEm='📷';selBg=0;document.getElementById('nc-name').value='';
+  const eg=document.getElementById('emoji-grid');eg.innerHTML='';
+  EMOJIS.forEach(em=>{const d=document.createElement('div');d.className='emoji-opt'+(em===selEm?' sel':'');d.textContent=em;d.onclick=()=>{selEm=em;document.querySelectorAll('.emoji-opt').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');};eg.appendChild(d);});
+  const sr=document.getElementById('swatch-row');sr.innerHTML='';
+  BGS.forEach((bg,i)=>{const d=document.createElement('div');d.className='swatch'+(i===0?' sel':'');d.style.background=bg;d.onclick=()=>{selBg=i;document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');};sr.appendChild(d);});
+  document.getElementById('panel-newcol').classList.add('open');
+}
+async function submitNewCol(){
+  const name=document.getElementById('nc-name').value.trim();if(!name){alert('이름을 입력해주세요');return;}
+  const nc={name,emoji:selEm,bg:BGS[selBg]};const id=await dbAdd('collections',nc);cols.push({...nc,id});curCol=id;
+  closePanel('panel-newcol');renderAll();showToast('컬렉션 만들기 완료');
 }
 
-function handlePhotoSelect(inp) {
-  const file = inp.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    addPhotoData = e.target.result;
-    const p = document.getElementById('add-photo-preview');
-    p.src = addPhotoData;
-    p.style.display = 'block';
-    document.getElementById('add-photo-hint').style.display = 'none';
-  };
-  reader.readAsDataURL(file);
+function buildCardHTML(it){
+  const col=colOf(it.col);const now=new Date();
+  const ph=it.photo?`<div class="pc-photo"><img src="${it.photo}" alt=""></div>`:`<div class="pc-photo" style="background:${col.bg}">${it.emoji}</div>`;
+  const tg=it.tag?`<span class="pc-tag">#${it.tag}</span>`:'—';
+  return `${ph}<div class="pc-hbar"><div class="pc-col-lbl">${col.emoji} ${col.name}</div><div class="pc-date-lbl">${it.date}</div></div><div class="pc-body"><div class="pc-row"><span class="pc-key">장소</span><span class="pc-val">${it.loc||'—'}</span></div><div class="pc-row"><span class="pc-key">태그</span><span class="pc-val">${tg}</span></div></div><div class="pc-memo">${it.msg||'메모 없음'}</div><div class="pc-foot"><span class="pc-foot-txt">COLLECTORY</span><span class="pc-foot-txt">${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}</span></div>`;
 }
-
-function getGPS() {
-  const st = document.getElementById('gps-status');
-  if (!navigator.geolocation) { st.textContent = '위치 미지원'; return; }
-  st.textContent = '위치 확인 중...';
-  navigator.geolocation.getCurrentPosition(
-    pos => {
-      document.getElementById('add-loc').value = `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
-      st.textContent = '위치 확인 완료';
-    },
-    () => { st.textContent = '권한 필요 — 직접 입력해주세요'; }
-  );
+function openPrintModal(id){printId=id;document.getElementById('print-card').innerHTML=buildCardHTML(items.find(x=>x.id===id));document.getElementById('print-modal').classList.add('open');}
+function closePrintModal(){document.getElementById('print-modal').classList.remove('open');}
+function saveCardImage(){
+  const el=document.getElementById('print-card');
+  html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#fff'}).then(canvas=>{
+    const it=items.find(x=>x.id===printId);const a=document.createElement('a');
+    a.download=`collectory_${it.date}_${(it.loc||'card').replace(/[^\w가-힣]/g,'_')}.png`;
+    a.href=canvas.toDataURL('image/png');a.click();showToast('이미지 저장 완료');
+  }).catch(()=>showToast('스크린샷으로 저장해주세요'));
 }
-
-async function submitItem() {
-  const date = document.getElementById('add-date').value;
-  if (!date) { alert('날짜를 입력해주세요'); return; }
-  const col = colOf(curColId);
-  const newItem = {
-    col: curColId,
-    date,
-    emoji: col.emoji,
-    msg: document.getElementById('add-msg').value,
-    loc: document.getElementById('add-loc').value,
-    tag: document.getElementById('add-tag').value,
-    photo: addPhotoData,
-  };
-  const id = await dbAdd('items', newItem);
-  items.push({ ...newItem, id });
-  addPhotoData = null;
-  closePanel('panel-add');
-  renderAll();
-  showToast('오브젝트 등록 완료');
-}
-
-// ══════════════════════════════════════════
-// New collection
-// ══════════════════════════════════════════
-function openNewColPanel() {
-  selEmoji = '📷';
-  selBgIdx = 0;
-  document.getElementById('nc-name').value = '';
-
-  const eg = document.getElementById('emoji-grid');
-  eg.innerHTML = '';
-  EMOJIS.forEach(em => {
-    const d = document.createElement('div');
-    d.className = 'emoji-opt' + (em === selEmoji ? ' selected' : '');
-    d.textContent = em;
-    d.onclick = () => {
-      selEmoji = em;
-      document.querySelectorAll('.emoji-opt').forEach(x => x.classList.remove('selected'));
-      d.classList.add('selected');
-    };
-    eg.appendChild(d);
-  });
-
-  const sr = document.getElementById('swatch-row');
-  sr.innerHTML = '';
-  BG_COLORS.forEach((bg, i) => {
-    const d = document.createElement('div');
-    d.className = 'swatch' + (i === 0 ? ' selected' : '');
-    d.style.background = bg;
-    d.onclick = () => {
-      selBgIdx = i;
-      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('selected'));
-      d.classList.add('selected');
-    };
-    sr.appendChild(d);
-  });
-
-  openPanel('panel-newcol');
-}
-
-async function submitNewCol() {
-  const name = document.getElementById('nc-name').value.trim();
-  if (!name) { alert('이름을 입력해주세요'); return; }
-  const newCol = { name, emoji: selEmoji, bg: BG_COLORS[selBgIdx] };
-  const id = await dbAdd('collections', newCol);
-  collections.push({ ...newCol, id });
-  curColId = id;
-  closePanel('panel-newcol');
-  renderAll();
-}
-
-// ══════════════════════════════════════════
-// Print / Save card
-// ══════════════════════════════════════════
-function buildCardHTML(it) {
-  const col = colOf(it.col);
-  const now = new Date();
-  const photoH = it.photo
-    ? `<div class="pc-photo"><img src="${it.photo}" alt=""></div>`
-    : `<div class="pc-photo" style="background:${col.bg};font-size:48px">${it.emoji}</div>`;
-  const tagH = it.tag ? `<div class="pc-tag">#${it.tag}</div>` : '';
-  return `${photoH}
-    <div class="pc-hbar">
-      <div class="pc-col-lbl">${col.emoji} ${col.name}</div>
-      <div class="pc-date">${it.date}</div>
-    </div>
-    <div class="pc-body">
-      <div class="pc-row"><span class="pc-key">장소</span><span class="pc-val">${it.loc || '—'}</span></div>
-      <div class="pc-row"><span class="pc-key">태그</span><span class="pc-val">${tagH || '—'}</span></div>
-    </div>
-    <div class="pc-memo">${it.msg || '메모 없음'}</div>
-    <div class="pc-footer">
-      <span class="pc-footer-txt">COLLECTORY</span>
-      <span class="pc-footer-txt">${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}</span>
-    </div>`;
-}
-
-function openPrintModal(id) {
-  printItemId = id;
-  const it = items.find(x => x.id === id);
-  document.getElementById('print-card-content').innerHTML = buildCardHTML(it);
-  document.getElementById('print-modal').classList.add('open');
-}
-
-function closePrintModal() {
-  document.getElementById('print-modal').classList.remove('open');
-}
-
-function saveCardImage() {
-  const el = document.getElementById('print-card-content');
-  html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#FFFFFF' }).then(canvas => {
-    const it = items.find(x => x.id === printItemId);
-    const a = document.createElement('a');
-    a.download = `collectory_${it.date}_${(it.loc || 'card').replace(/[^a-zA-Z0-9가-힣]/g,'_')}.png`;
-    a.href = canvas.toDataURL('image/png');
-    a.click();
-    showToast('이미지 저장 완료');
-  }).catch(() => showToast('스크린샷으로 저장해주세요'));
-}
-
-function printCard() {
-  const it = items.find(x => x.id === printItemId);
-  const w = window.open('', '_blank', 'width=400,height=700');
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8">
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400&display=swap');
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:'Barlow',sans-serif;background:#fff;display:flex;justify-content:center;padding:24px}
-    .card{width:300px;border:2px solid #0A0A0A;overflow:hidden}
-    .pc-photo{width:100%;height:160px;display:flex;align-items:center;justify-content:center;font-size:52px;border-bottom:2px solid #0A0A0A;overflow:hidden}
-    .pc-photo img{width:100%;height:100%;object-fit:cover}
-    .pc-hbar{background:#0A0A0A;padding:10px 14px}
-    .pc-col-lbl{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#FFE500;margin-bottom:2px}
-    .pc-date{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:#fff;line-height:1}
-    .pc-body{padding:12px 14px;border-bottom:1px solid #0A0A0A}
-    .pc-row{display:flex;gap:8px;margin-bottom:6px;font-size:12px}
-    .pc-key{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#7A7A7A;min-width:36px;padding-top:2px}
-    .pc-val{color:#0A0A0A;line-height:1.5}
-    .pc-tag{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;background:#FFE500;color:#0A0A0A;padding:2px 8px}
-    .pc-memo{padding:10px 14px 12px;font-size:12px;color:#0A0A0A;line-height:1.6;border-bottom:1px solid #0A0A0A;border-left:3px solid #FFE500}
-    .pc-footer{background:#0A0A0A;padding:7px 14px;display:flex;justify-content:space-between}
-    .pc-footer-txt{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#FFE500}
-  </style></head><body>
-  <div class="card">${buildCardHTML(it)}</div>
-  <script>window.onload=()=>{window.print();window.onafterprint=()=>window.close();}<\/script>
-  </body></html>`);
+function printCard(){
+  const it=items.find(x=>x.id===printId);
+  const w=window.open('','_blank','width=380,height=660');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><style>@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400&display=swap');*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Barlow',sans-serif;background:#fff;display:flex;justify-content:center;padding:20px}.card{width:270px;border:2px solid #0A0A0A;overflow:hidden}.pc-photo{width:100%;height:140px;display:flex;align-items:center;justify-content:center;font-size:44px;border-bottom:2px solid #0A0A0A;overflow:hidden;font-family:sans-serif}.pc-photo img{width:100%;height:100%;object-fit:cover}.pc-hbar{background:#0A0A0A;padding:9px 14px}.pc-col-lbl{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#FFE500;margin-bottom:2px}.pc-date-lbl{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;text-transform:uppercase;color:#fff;line-height:1}.pc-body{padding:10px 14px;border-bottom:1px solid #0A0A0A}.pc-row{display:flex;gap:7px;margin-bottom:5px;font-size:12px}.pc-key{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#7A7A7A;min-width:32px;padding-top:2px}.pc-tag{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:900;background:#FFE500;color:#0A0A0A;padding:1px 6px}.pc-memo{padding:9px 14px 10px;font-size:11px;color:#0A0A0A;line-height:1.6;border-bottom:1px solid #0A0A0A;border-left:3px solid #FFE500}.pc-foot{background:#0A0A0A;padding:6px 14px;display:flex;justify-content:space-between}.pc-foot-txt{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#FFE500}</style></head><body><div class="card">${buildCardHTML(it)}</div><script>window.onload=()=>{window.print();window.onafterprint=()=>window.close()}<\/script></body></html>`);
   w.document.close();
 }
 
-// ══════════════════════════════════════════
-// Poster
-// ══════════════════════════════════════════
-function openPosterPanel() {
-  const col = colOf(curColId);
-  const its = myItems().slice(0, 9);
-  const now = new Date();
-  let cells = '';
-  for (let i = 0; i < 9; i++) {
-    const it = its[i];
-    if (it && it.photo) cells += `<div class="poster-cell"><img src="${it.photo}" alt=""></div>`;
-    else if (it) cells += `<div class="poster-cell" style="background:${col.bg}">${it.emoji}</div>`;
-    else cells += `<div class="poster-cell"></div>`;
-  }
-  document.getElementById('poster-body').innerHTML = `
-    <div class="poster-wrap">
-      <div class="poster-card" id="poster-el">
-        <div class="poster-head">
-          <div class="poster-big-title">${col.emoji} ${col.name}</div>
-          <div class="poster-sub">${now.getFullYear()} · ${myItems().length} Objects · Collectory</div>
-        </div>
-        <div class="poster-grid">${cells}</div>
-        <div class="poster-foot">
-          <span class="poster-foot-txt">COLLECTORY</span>
-          <span class="poster-foot-txt">${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}</span>
-        </div>
-      </div>
-      <p class="poster-hint">최근 9개 오브젝트 기준</p>
-      <button class="primary-btn" onclick="savePosterImage()"><i class="ti ti-download"></i> 이미지 저장</button>
-      <div style="height:8px"></div>
-      <button class="primary-btn" style="background:var(--gray-dark)" onclick="window.print()"><i class="ti ti-printer"></i> 인쇄하기</button>
-    </div>`;
-  openPanel('panel-poster');
+function openPosterPanel(){
+  const col=colOf(curCol);if(!col){showToast('먼저 컬렉션을 선택해주세요');return;}
+  const its=myItems().slice(0,9);const now=new Date();
+  let cells='';for(let i=0;i<9;i++){const it=its[i];if(it&&it.photo)cells+=`<div class="poster-cell"><img src="${it.photo}" alt=""></div>`;else if(it)cells+=`<div class="poster-cell" style="background:${col.bg}">${it.emoji}</div>`;else cells+=`<div class="poster-cell"></div>`;}
+  document.getElementById('poster-body').innerHTML=`<div class="poster-wrap"><div class="poster-card" id="poster-el"><div class="poster-head"><div class="poster-big">${col.emoji} ${col.name}</div><div class="poster-sub">${now.getFullYear()} · ${myItems().length} Objects · Collectory</div></div><div class="poster-grid">${cells}</div><div class="poster-foot"><span class="poster-foot-txt">COLLECTORY</span><span class="poster-foot-txt">${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}</span></div></div><p class="poster-hint">최근 9개 오브젝트 기준</p><button class="btn-p" onclick="savePosterImage()"><i class="ti ti-download"></i> 이미지 저장</button><div style="height:8px"></div><button class="btn-p" style="background:var(--gray-dk)" onclick="window.print()"><i class="ti ti-printer"></i> 인쇄하기</button><div style="height:20px"></div></div>`;
+  document.getElementById('panel-poster').classList.add('open');
+}
+function savePosterImage(){
+  const el=document.getElementById('poster-el');const col=colOf(curCol);
+  html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#fff'}).then(canvas=>{const a=document.createElement('a');a.download=`collectory_poster_${(col?.name||'col').replace(/\s/g,'_')}.png`;a.href=canvas.toDataURL('image/png');a.click();showToast('포스터 저장 완료');}).catch(()=>showToast('스크린샷으로 저장해주세요'));
 }
 
-function savePosterImage() {
-  const el = document.getElementById('poster-el');
-  html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#FFFFFF' }).then(canvas => {
-    const col = colOf(curColId);
-    const a = document.createElement('a');
-    a.download = `collectory_poster_${col.name}.png`;
-    a.href = canvas.toDataURL('image/png');
-    a.click();
-    showToast('포스터 저장 완료');
-  }).catch(() => showToast('스크린샷으로 저장해주세요'));
+function openSettingsPanel(){
+  const tot=items.length,ph=items.filter(it=>it.photo).length;
+  const kb=Math.round(items.reduce((s,it)=>s+(it.photo?it.photo.length*.75:0),0)/1024);
+  const last=localStorage.getItem('lastBackup')||'없음';
+  const el=document.getElementById('s-stats');
+  if(el)el.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--black);border:1px solid var(--black)"><div style="background:var(--white);padding:9px 12px"><div class="stat-lbl">컬렉션</div><div class="stat-val" style="font-size:20px">${cols.length}</div></div><div style="background:var(--white);padding:9px 12px"><div class="stat-lbl">오브젝트</div><div class="stat-val" style="font-size:20px">${tot}</div></div><div style="background:var(--white);padding:9px 12px"><div class="stat-lbl">사진</div><div class="stat-val" style="font-size:20px">${ph}</div></div><div style="background:var(--white);padding:9px 12px"><div class="stat-lbl">예상 용량</div><div class="stat-val" style="font-size:20px">${kb>1024?(kb/1024).toFixed(1)+'MB':kb+'KB'}</div></div></div><div style="font-size:11px;color:var(--gray-dk);margin-top:7px">마지막 백업: ${last}</div>`;
+  const inp=document.getElementById('gd-client-id');if(inp&&!inp.value)inp.value=gdSavedClientId();
+  if(gdToken)gdShowConnected();
+  const tog=document.getElementById('gd-auto-toggle');if(tog)tog.checked=localStorage.getItem('gd_auto_backup')==='1';
+  document.getElementById('panel-settings').classList.add('open');
 }
 
-// ══════════════════════════════════════════
-// Collection sidebar panel
-// ══════════════════════════════════════════
-function openColPanel() {
-  const wrap = document.getElementById('col-list-wrap');
-  wrap.innerHTML = '';
-  collections.forEach(col => {
-    const cnt = items.filter(it => it.col === col.id).length;
-    const div = document.createElement('div');
-    div.className = 'col-list-item' + (col.id === curColId ? ' active' : '');
-    div.innerHTML = `<div class="cli-emoji">${col.emoji}</div>
-      <span class="cli-name">${col.name}</span>
-      <span class="cli-cnt">${cnt}</span>`;
-    div.onclick = () => selectCol(col.id);
-    wrap.appendChild(div);
-  });
-  document.getElementById('col-panel').classList.add('open');
+function openDrawer(){
+  const wrap=document.getElementById('drawer-list');wrap.innerHTML='';
+  cols.forEach(col=>{const cnt=items.filter(it=>it.col===col.id).length;const div=document.createElement('div');div.className='drawer-item'+(col.id===curCol?' active':'');div.innerHTML=`<div class="di-em">${col.emoji}</div><span class="di-name">${col.name}</span><span class="di-cnt">${cnt}</span>`;div.onclick=()=>selectCol(col.id);wrap.appendChild(div);});
+  document.getElementById('drawer-wrap').classList.add('open');
 }
+function closeDrawer(){document.getElementById('drawer-wrap').classList.remove('open');}
 
-function closeColPanel() {
-  document.getElementById('col-panel').classList.remove('open');
+function openPanel(id){
+  if(id==='panel-settings'){openSettingsPanel();return;}
+  if(id==='panel-newcol'){openNewColPanel();return;}
+  document.getElementById(id).classList.add('open');
 }
+function closePanel(id){document.getElementById(id).classList.remove('open');}
 
-// ══════════════════════════════════════════
-// Panel helpers
-// ══════════════════════════════════════════
-function openPanel(id) { document.getElementById(id).classList.add('open'); }
-function closePanel(id) { document.getElementById(id).classList.remove('open'); }
-
-// Swipe to close panels
-document.querySelectorAll('.panel').forEach(panel => {
-  let startX = 0;
-  panel.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
-  panel.addEventListener('touchend', e => {
-    const dx = e.changedTouches[0].clientX - startX;
-    if (dx > 80) panel.classList.remove('open');
-  }, { passive: true });
+document.querySelectorAll('.panel').forEach(panel=>{
+  let sx=0;
+  panel.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
+  panel.addEventListener('touchend',e=>{if(e.changedTouches[0].clientX-sx>80)panel.classList.remove('open');},{passive:true});
 });
 
-// ══════════════════════════════════════════
-// Toast
-// ══════════════════════════════════════════
-let toastTimer;
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
-}
+let toastT;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);}
 
-// ══════════════════════════════════════════
-// Backup tab switching
-// ══════════════════════════════════════════
-function switchBackupTab(tab) {
-  const isDrive = tab === 'drive';
-  document.getElementById('btab-drive-body').style.display = isDrive ? 'block' : 'none';
-  document.getElementById('btab-json-body').style.display = isDrive ? 'none' : 'block';
-  document.getElementById('btab-drive').style.background = isDrive ? 'var(--yellow)' : 'transparent';
-  document.getElementById('btab-drive').style.color = isDrive ? 'var(--black)' : '#666';
-  document.getElementById('btab-json').style.background = isDrive ? 'transparent' : 'var(--yellow)';
-  document.getElementById('btab-json').style.color = isDrive ? '#666' : 'var(--black)';
-}
-
-function toggleGuide() {
-  const body = document.getElementById('guide-body');
-  const chev = document.getElementById('guide-chevron');
-  const open = body.style.display === 'none';
-  body.style.display = open ? 'block' : 'none';
-  chev.style.transform = open ? 'rotate(180deg)' : '';
-}
-
-// ══════════════════════════════════════════
-// Google Drive Integration
-// ══════════════════════════════════════════
-const GD_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-const GD_FOLDER_NAME = 'COLLECTORY';
-let gdToken = null;
-let gdFolderId = null;
-let gdClient = null;
-
-function gdSavedClientId() {
-  return localStorage.getItem('gd_client_id') || '';
-}
-
-function gdConnect() {
-  const clientId = document.getElementById('gd-client-id').value.trim();
-  if (!clientId) { showToast('Client ID를 입력해주세요'); return; }
-  localStorage.setItem('gd_client_id', clientId);
-
-  if (!window.google || !window.google.accounts) {
-    showToast('Google 라이브러리 로딩 중... 잠시 후 다시 시도해주세요');
-    return;
-  }
-
-  gdClient = google.accounts.oauth2.initTokenClient({
-    client_id: clientId,
-    scope: GD_SCOPE,
-    callback: async (resp) => {
-      if (resp.error) { showToast('Google 연결 실패: ' + resp.error); return; }
-      gdToken = resp.access_token;
-      localStorage.setItem('gd_token_hint', '1');
-      await gdFetchUserInfo();
-      await gdEnsureFolder();
-      gdShowConnected();
-      if (localStorage.getItem('gd_auto_backup') === '1') gdBackupNow();
-    },
-  });
+const GD_SCOPE='https://www.googleapis.com/auth/drive.file',GD_FOLDER='COLLECTORY';
+let gdToken=null,gdFolderId=null,gdClient=null;
+function gdSavedClientId(){return localStorage.getItem('gd_client_id')||'';}
+function gdConnect(){
+  const clientId=document.getElementById('gd-client-id').value.trim();if(!clientId){showToast('Client ID를 입력해주세요');return;}
+  localStorage.setItem('gd_client_id',clientId);
+  if(!window.google?.accounts){showToast('Google 라이브러리 로딩 중... 잠시 후 다시 시도');return;}
+  gdClient=google.accounts.oauth2.initTokenClient({client_id:clientId,scope:GD_SCOPE,callback:async resp=>{if(resp.error){showToast('연결 실패: '+resp.error);return;}gdToken=resp.access_token;localStorage.setItem('gd_token_hint','1');await gdFetchUserInfo();await gdEnsureFolder();gdShowConnected();if(localStorage.getItem('gd_auto_backup')==='1')gdBackupNow();}});
   gdClient.requestAccessToken();
 }
+async function gdFetchUserInfo(){try{const res=await fetch('https://www.googleapis.com/oauth2/v2/userinfo',{headers:{Authorization:'Bearer '+gdToken}});const info=await res.json();const nm=document.getElementById('gd-user-name');const em=document.getElementById('gd-user-email');const av=document.getElementById('gd-avatar');if(nm)nm.textContent=info.name||'연결됨';if(em)em.textContent=info.email||'';if(av&&info.picture)av.innerHTML=`<img src="${info.picture}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;else if(av)av.textContent=(info.name||'G')[0].toUpperCase();localStorage.setItem('gd_user_name',info.name||'');localStorage.setItem('gd_user_email',info.email||'');}catch(e){}}
+async function gdEnsureFolder(){const sr=await fetch(`https://www.googleapis.com/drive/v3/files?q=name='${GD_FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false&fields=files(id)`,{headers:{Authorization:'Bearer '+gdToken}});const sd=await sr.json();if(sd.files?.length){gdFolderId=sd.files[0].id;}else{const cr=await fetch('https://www.googleapis.com/drive/v3/files',{method:'POST',headers:{Authorization:'Bearer '+gdToken,'Content-Type':'application/json'},body:JSON.stringify({name:GD_FOLDER,mimeType:'application/vnd.google-apps.folder'})});const cf=await cr.json();gdFolderId=cf.id;}localStorage.setItem('gd_folder_id',gdFolderId);}
+function gdShowConnected(){const dis=document.getElementById('gd-disconnected');const con=document.getElementById('gd-connected');if(dis)dis.style.display='none';if(con)con.style.display='block';const nm=localStorage.getItem('gd_user_name');const em=localStorage.getItem('gd_user_email');const nmEl=document.getElementById('gd-user-name');const emEl=document.getElementById('gd-user-email');if(nmEl&&nm)nmEl.textContent=nm;if(emEl&&em)emEl.textContent=em;gdUpdateBackupInfo();}
+async function gdUpdateBackupInfo(){if(!gdToken||!gdFolderId)return;try{const res=await fetch(`https://www.googleapis.com/drive/v3/files?q='${gdFolderId}' in parents and trashed=false&orderBy=createdTime desc&fields=files(id,name,size,createdTime)&pageSize=3`,{headers:{Authorization:'Bearer '+gdToken}});const data=await res.json();const files=data.files||[];const el=document.getElementById('gd-backup-info');if(!el)return;if(!files.length){el.textContent='백업 파일 없음';return;}const last=files[0];const date=new Date(last.createdTime).toLocaleDateString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});const size=last.size?Math.round(last.size/1024)+'KB':'';el.textContent=`마지막 Drive 백업: ${date} ${size}`;}catch(e){}}
+async function gdBackupNow(){if(!gdToken||!gdFolderId){showToast('Google Drive 연결이 필요해요');return;}const btn=document.getElementById('gd-backup-btn');if(btn){btn.innerHTML='<i class="ti ti-loader"></i> 업로드 중...';btn.disabled=true;}try{const payload=buildBackupPayload(new Set(cols.map(c=>c.id)));const json=JSON.stringify(payload,null,2);const now=new Date();const stamp=`${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;const filename=`collectory_${stamp}.json`;const bnd='----collectory_bnd';const body=`--${bnd}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:filename,parents:[gdFolderId]})}\r\n--${bnd}\r\nContent-Type: application/json\r\n\r\n${json}\r\n--${bnd}--`;const res=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{Authorization:'Bearer '+gdToken,'Content-Type':`multipart/related; boundary=${bnd}`},body});if(!res.ok)throw new Error(res.status);const ts=now.toLocaleDateString('ko-KR')+' '+now.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});localStorage.setItem('lastBackup',ts);showToast('Drive 백업 완료');gdUpdateBackupInfo();}catch(e){showToast('백업 실패: '+e.message);}finally{if(btn){btn.innerHTML='<i class="ti ti-cloud-upload"></i> Drive에 지금 백업';btn.disabled=false;}}}
+async function gdListBackups(){if(!gdToken||!gdFolderId)return;const listEl=document.getElementById('gd-backup-list');if(!listEl)return;listEl.innerHTML='<div style="font-size:12px;color:var(--gray-dk)">불러오는 중...</div>';try{const res=await fetch(`https://www.googleapis.com/drive/v3/files?q='${gdFolderId}' in parents and trashed=false&orderBy=createdTime desc&fields=files(id,name,size,createdTime)&pageSize=10`,{headers:{Authorization:'Bearer '+gdToken}});const data=await res.json();const files=data.files||[];if(!files.length){listEl.innerHTML='<div style="font-size:12px;color:var(--gray-dk)">백업 파일 없음</div>';return;}listEl.innerHTML='';files.forEach(f=>{const date=new Date(f.createdTime).toLocaleDateString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});const size=f.size?Math.round(f.size/1024)+'KB':'';const row=document.createElement('div');row.className='drive-item';row.innerHTML=`<i class="ti ti-file-code" style="font-size:18px;color:var(--gray-dk);flex-shrink:0"></i><div style="flex:1;min-width:0"><div style="font-family:var(--cd);font-size:11px;font-weight:700;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${date}</div><div style="font-size:10px;color:var(--gray-dk)">${size}</div></div><button onclick="gdRestoreFile('${f.id}','${f.name}')" class="btn-o" style="padding:5px 9px;flex-shrink:0;font-size:9px">복원</button>`;listEl.appendChild(row);});}catch(e){listEl.innerHTML='<div style="font-size:12px;color:#E24B4A">불러오기 실패</div>';}}
+async function gdRestoreFile(fileId,fileName){if(!confirm(`"${fileName}" 파일로 복원할까요?`))return;showToast('Drive에서 다운로드 중...');try{const res=await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,{headers:{Authorization:'Bearer '+gdToken}});await applyImportPayload(JSON.parse(await res.text()));}catch(e){showToast('복원 실패: '+e.message);}}
+function gdDisconnect(){gdToken=null;gdFolderId=null;['gd_token_hint','gd_folder_id','gd_user_name','gd_user_email'].forEach(k=>localStorage.removeItem(k));const dis=document.getElementById('gd-disconnected');const con=document.getElementById('gd-connected');if(dis)dis.style.display='block';if(con)con.style.display='none';showToast('Google Drive 연결 해제됨');}
+function toggleAutoBackup(e){localStorage.setItem('gd_auto_backup',e?'1':'0');showToast(e?'자동 백업 켜짐':'자동 백업 꺼짐');}
 
-async function gdFetchUserInfo() {
-  try {
-    const res = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
-      headers: { Authorization: 'Bearer ' + gdToken }
-    });
-    const info = await res.json();
-    document.getElementById('gd-user-name').textContent = info.name || '연결됨';
-    document.getElementById('gd-user-email').textContent = info.email || '';
-    const av = document.getElementById('gd-avatar');
-    if (info.picture) {
-      av.innerHTML = `<img src="${info.picture}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;
-    } else {
-      av.textContent = (info.name || 'G')[0].toUpperCase();
-    }
-    localStorage.setItem('gd_user_name', info.name || '');
-    localStorage.setItem('gd_user_email', info.email || '');
-  } catch (e) { /* silent */ }
+function buildBackupPayload(colIds){return{version:1,app:'COLLECTORY',exportedAt:new Date().toISOString(),collections:cols.filter(c=>colIds.has(c.id)),items:items.filter(it=>colIds.has(it.col))};}
+function downloadJSON(payload,filename){const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();URL.revokeObjectURL(a.href);}
+function exportAll(){const payload=buildBackupPayload(new Set(cols.map(c=>c.id)));const now=new Date();const stamp=`${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;downloadJSON(payload,`collectory_backup_${stamp}.json`);const ts=now.toLocaleDateString('ko-KR')+' '+now.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});localStorage.setItem('lastBackup',ts);showToast('백업 저장 완료');}
+async function importBackup(inp){const file=inp.files[0];if(!file)return;const st=document.getElementById('import-st');if(st)st.textContent='파일 읽는 중...';try{const payload=JSON.parse(await file.text());if(payload.app!=='COLLECTORY'||!payload.collections||!payload.items){if(st)st.textContent='올바른 백업 파일이 아닙니다';return;}const result=await applyImportPayload(payload);if(st){st.style.color='#1D9E75';st.textContent=`완료 — 컬렉션 ${result.addedCols}개, 오브젝트 ${result.addedItems}개 추가 (중복 ${result.skipped}개 건너뜀)`;}inp.value='';}catch(e){if(st){st.style.color='#E24B4A';st.textContent='오류: '+e.message;}}}
+async function applyImportPayload(payload){let addedCols=0,addedItems=0,skipped=0;const colIdMap={};for(const col of payload.collections){const oldId=col.id;const existing=cols.find(c=>c.name===col.name&&c.emoji===col.emoji);if(existing){colIdMap[oldId]=existing.id;}else{const nc={name:col.name,emoji:col.emoji,bg:col.bg||'#E8E0D0'};const nid=await dbAdd('collections',nc);cols.push({...nc,id:nid});colIdMap[oldId]=nid;addedCols++;}}for(const item of payload.items){const nColId=colIdMap[item.col];if(!nColId){skipped++;continue;}const dup=items.find(it=>it.col===nColId&&it.date===item.date&&it.loc===item.loc&&it.msg===item.msg);if(dup){skipped++;continue;}const ni={...item,col:nColId};delete ni.id;const nid=await dbAdd('items',ni);items.push({...ni,id:nid});addedItems++;}renderAll();showToast(`복원 완료 — ${addedItems}개 추가`);return{addedCols,addedItems,skipped};}
+
+function buildCSVRows(targetItems){
+  const header=['컬렉션','날짜','장소','태그','메모','사진'];
+  const rows=targetItems.map(it=>{const col=colOf(it.col);return[col?col.name:'',it.date||'',it.loc||'',it.tag||'',(it.msg||'').replace(/"/g,'""'),it.photo?'있음':'없음'];});
+  return[header,...rows];
+}
+function rowsToCSV(rows){return rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');}
+function exportCSV(mode){
+  const targetItems=mode==='all'?[...items].sort((a,b)=>{const ca=colOf(a.col)?.name||'',cb=colOf(b.col)?.name||'';return ca.localeCompare(cb)||b.date.localeCompare(a.date);}):myItems().sort((a,b)=>b.date.localeCompare(a.date));
+  if(!targetItems.length){showToast('내보낼 항목이 없어요');return;}
+  const rows=buildCSVRows(targetItems);const csv='\uFEFF'+rowsToCSV(rows);
+  const now=new Date();const stamp=`${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+  const col=colOf(curCol);const name=mode==='all'?'collectory_all':`collectory_${(col?.name||'col').replace(/\s/g,'_')}`;
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${name}_${stamp}.csv`;a.click();URL.revokeObjectURL(a.href);showToast('CSV 저장 완료');
+  const sec=document.getElementById('csv-preview-sec');const inner=document.getElementById('csv-preview-inner');
+  if(sec&&inner){const prev=rows.slice(0,6);let html='<table class="csv-tbl">';prev.forEach((row,ri)=>{html+='<tr>';row.forEach(cell=>{const tag=ri===0?'th':'td';html+=`<${tag}>${cell}</${tag}>`;});html+='</tr>';});html+='</table>';inner.innerHTML=html;sec.style.display='block';}
+}
+function openGoogleSheets(){
+  const targetItems=myItems().sort((a,b)=>b.date.localeCompare(a.date));if(!targetItems.length){showToast('내보낼 항목이 없어요');return;}
+  const rows=buildCSVRows(targetItems);const tsv=rows.map(r=>r.join('\t')).join('\n');
+  navigator.clipboard.writeText(tsv).then(()=>{showToast('클립보드 복사 완료 — Sheets에 붙여넣기');setTimeout(()=>window.open('https://sheets.new','_blank'),800);}).catch(()=>{window.open('https://sheets.new','_blank');showToast('CSV 파일로 가져오기 사용');});
 }
 
-async function gdEnsureFolder() {
-  // Find or create COLLECTORY folder
-  const searchRes = await fetch(
-    `https://www.googleapis.com/drive/v3/files?q=name='${GD_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false&fields=files(id,name)`,
-    { headers: { Authorization: 'Bearer ' + gdToken } }
-  );
-  const searchData = await searchRes.json();
-  if (searchData.files && searchData.files.length > 0) {
-    gdFolderId = searchData.files[0].id;
-  } else {
-    const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + gdToken, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: GD_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' })
-    });
-    const folder = await createRes.json();
-    gdFolderId = folder.id;
-  }
-  localStorage.setItem('gd_folder_id', gdFolderId);
+function checkAutoReminder(){
+  if(localStorage.getItem('gd_auto_backup')==='1'&&gdToken){gdBackupNow();return;}
+  const last=localStorage.getItem('lastBackup');if(!last)return;
+  const days=Math.floor((Date.now()-new Date(last))/(1000*60*60*24));
+  if(days>=7)showToast('백업한 지 '+days+'일 됐어요 — 설정에서 저장하세요');
 }
 
-function gdShowConnected() {
-  document.getElementById('gd-disconnected').style.display = 'none';
-  document.getElementById('gd-connected').style.display = 'block';
-  document.getElementById('gd-auto-toggle').checked = localStorage.getItem('gd_auto_backup') === '1';
-
-  // Restore user info from cache if available
-  const cachedName = localStorage.getItem('gd_user_name');
-  const cachedEmail = localStorage.getItem('gd_user_email');
-  if (cachedName) document.getElementById('gd-user-name').textContent = cachedName;
-  if (cachedEmail) document.getElementById('gd-user-email').textContent = cachedEmail;
-
-  gdUpdateBackupInfo();
-}
-
-async function gdUpdateBackupInfo() {
-  if (!gdToken || !gdFolderId) { document.getElementById('gd-backup-info').textContent = '연결 필요'; return; }
-  try {
-    const res = await fetch(
-      `https://www.googleapis.com/drive/v3/files?q='${gdFolderId}' in parents and trashed=false&orderBy=createdTime desc&fields=files(id,name,size,createdTime)&pageSize=5`,
-      { headers: { Authorization: 'Bearer ' + gdToken } }
-    );
-    const data = await res.json();
-    const files = data.files || [];
-    if (!files.length) {
-      document.getElementById('gd-backup-info').innerHTML = '<span style="color:var(--gray-dark)">백업 파일 없음</span>';
-    } else {
-      const last = files[0];
-      const date = new Date(last.createdTime).toLocaleDateString('ko-KR', { year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' });
-      const size = last.size ? Math.round(last.size / 1024) + ' KB' : '';
-      document.getElementById('gd-backup-info').innerHTML =
-        `<div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--black);border:1px solid var(--black)">
-          <div style="background:var(--white);padding:9px 11px"><div style="font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-dark);margin-bottom:2px">마지막 백업</div><div style="font-size:11px;font-weight:500">${date}</div></div>
-          <div style="background:var(--white);padding:9px 11px"><div style="font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-dark);margin-bottom:2px">파일 크기</div><div style="font-size:11px;font-weight:500">${size}</div></div>
-          <div style="background:var(--white);padding:9px 11px;grid-column:span 2"><div style="font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-dark);margin-bottom:2px">Drive 폴더</div><div style="font-size:11px;font-weight:500">내 드라이브 → ${GD_FOLDER_NAME}</div></div>
-        </div>`;
-    }
-  } catch(e) {
-    document.getElementById('gd-backup-info').textContent = '정보를 불러올 수 없어요';
-  }
-}
-
-async function gdBackupNow() {
-  if (!gdToken || !gdFolderId) { showToast('Google Drive 연결이 필요해요'); return; }
-  const btn = document.getElementById('gd-backup-btn');
-  btn.innerHTML = '<i class="ti ti-loader"></i> 업로드 중...';
-  btn.disabled = true;
-
-  try {
-    const payload = buildBackupPayload(new Set(collections.map(c => c.id)));
-    const json = JSON.stringify(payload, null, 2);
-    const now = new Date();
-    const stamp = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
-    const filename = `collectory_${stamp}.json`;
-
-    // Multipart upload
-    const boundary = '-------collectory_boundary';
-    const delimiter = '\r\n--' + boundary + '\r\n';
-    const closeDelimiter = '\r\n--' + boundary + '--';
-    const metadata = { name: filename, parents: [gdFolderId] };
-    const body = delimiter
-      + 'Content-Type: application/json\r\n\r\n'
-      + JSON.stringify(metadata)
-      + delimiter
-      + 'Content-Type: application/json\r\n\r\n'
-      + json
-      + closeDelimiter;
-
-    const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
-      method: 'POST',
-      headers: {
-        Authorization: 'Bearer ' + gdToken,
-        'Content-Type': 'multipart/related; boundary=' + boundary,
-      },
-      body,
-    });
-
-    if (!res.ok) throw new Error(res.status);
-
-    const ts = now.toLocaleDateString('ko-KR') + ' ' + now.toLocaleTimeString('ko-KR', {hour:'2-digit',minute:'2-digit'});
-    localStorage.setItem('lastBackup', ts);
-    showToast('Drive 백업 완료');
-    gdUpdateBackupInfo();
-  } catch(e) {
-    showToast('백업 실패: ' + e.message);
-  } finally {
-    btn.innerHTML = '<i class="ti ti-cloud-upload"></i> 지금 백업';
-    btn.disabled = false;
-  }
-}
-
-async function gdListBackups() {
-  if (!gdToken || !gdFolderId) return;
-  const listEl = document.getElementById('gd-backup-list');
-  listEl.innerHTML = '<div style="font-size:12px;color:var(--gray-dark)">불러오는 중...</div>';
-  try {
-    const res = await fetch(
-      `https://www.googleapis.com/drive/v3/files?q='${gdFolderId}' in parents and trashed=false&orderBy=createdTime desc&fields=files(id,name,size,createdTime)&pageSize=10`,
-      { headers: { Authorization: 'Bearer ' + gdToken } }
-    );
-    const data = await res.json();
-    const files = data.files || [];
-    if (!files.length) { listEl.innerHTML = '<div style="font-size:12px;color:var(--gray-dark)">Drive에 백업 파일이 없어요</div>'; return; }
-    listEl.innerHTML = '';
-    files.forEach(f => {
-      const date = new Date(f.createdTime).toLocaleDateString('ko-KR', {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
-      const size = f.size ? Math.round(f.size / 1024) + 'KB' : '';
-      const row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--black);background:var(--white)';
-      row.innerHTML = `
-        <i class="ti ti-file-code" style="font-size:18px;color:var(--gray-dark);flex-shrink:0"></i>
-        <div style="flex:1;min-width:0">
-          <div style="font-family:var(--cd);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${date}</div>
-          <div style="font-size:10px;color:var(--gray-dark)">${size}</div>
-        </div>
-        <button onclick="gdRestoreFile('${f.id}','${f.name}')"
-          style="font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;background:var(--black);color:var(--yellow);border:none;padding:5px 10px;cursor:pointer;flex-shrink:0">
-          복원
-        </button>`;
-      listEl.appendChild(row);
-    });
-  } catch(e) {
-    listEl.innerHTML = '<div style="font-size:12px;color:#E24B4A">불러오기 실패</div>';
-  }
-}
-
-async function gdRestoreFile(fileId, fileName) {
-  if (!confirm(`"${fileName}" 파일로 복원할까요?\n기존 데이터는 유지되고 새 항목만 추가돼요.`)) return;
-  showToast('Drive에서 다운로드 중...');
-  try {
-    const res = await fetch(
-      `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
-      { headers: { Authorization: 'Bearer ' + gdToken } }
-    );
-    const text = await res.text();
-    const payload = JSON.parse(text);
-    await applyImportPayload(payload);
-  } catch(e) {
-    showToast('복원 실패: ' + e.message);
-  }
-}
-
-function gdDisconnect() {
-  gdToken = null;
-  gdFolderId = null;
-  localStorage.removeItem('gd_token_hint');
-  localStorage.removeItem('gd_folder_id');
-  localStorage.removeItem('gd_user_name');
-  localStorage.removeItem('gd_user_email');
-  document.getElementById('gd-disconnected').style.display = 'block';
-  document.getElementById('gd-connected').style.display = 'none';
-  const savedId = gdSavedClientId();
-  if (savedId) document.getElementById('gd-client-id').value = savedId;
-  showToast('Google Drive 연결 해제됨');
-}
-
-function toggleAutoBackup(enabled) {
-  localStorage.setItem('gd_auto_backup', enabled ? '1' : '0');
-  showToast(enabled ? '자동 백업 켜짐' : '자동 백업 꺼짐');
-}
-
-// ══════════════════════════════════════════
-// JSON Backup & Restore
-// ══════════════════════════════════════════
-let exportSelectedIds = new Set();
-
-function openBackupPanel() {
-  // Show current app URL
-  const urlEl = document.getElementById('gd-current-url');
-  if (urlEl) {
-    const origin = window.location.origin;
-    const full = window.location.href.replace(/\/+$/, '');
-    urlEl.innerHTML = `<span style="flex:1;word-break:break-all">${full}</span>
-      <button onclick="navigator.clipboard&&navigator.clipboard.writeText('${origin}').then(()=>showToast('출처 URL 복사됨'))"
-        style="font-family:var(--cd);font-size:8px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:var(--black);color:var(--yellow);border:none;padding:4px 8px;cursor:pointer;flex-shrink:0;margin-left:8px">
-        복사
-      </button>`;
-  }
-
-  // Auto-fill saved client ID
-  const savedId = gdSavedClientId();
-  const inp = document.getElementById('gd-client-id');
-  if (inp && savedId) {
-    inp.value = savedId;
-    // Show step 2 as done, step 3 active
-    const s2 = document.getElementById('gd-step2');
-    const s3 = document.getElementById('gd-step3');
-    if (s2) { s2.querySelector('div').style.color = 'var(--yellow)'; s2.querySelector('div:last-child').style.color = '#888'; }
-    if (s3) { s3.querySelector('div').style.color = 'var(--yellow)'; s3.querySelector('div:last-child').style.color = '#888'; }
-  }
-
-  // Live-save client ID as user types
-  if (inp && !inp.dataset.bound) {
-    inp.dataset.bound = '1';
-    inp.addEventListener('input', () => {
-      const val = inp.value.trim();
-      if (val) localStorage.setItem('gd_client_id', val);
-    });
-  }
-
-  // If already connected (token still valid), show connected state
-  if (gdToken) {
-    gdShowConnected();
-  } else {
-    document.getElementById('gd-disconnected').style.display = 'block';
-    document.getElementById('gd-connected').style.display = 'none';
-  }
-
-  // Render collection checkboxes for selective export
-  const wrap = document.getElementById('export-col-list');
-  exportSelectedIds = new Set(collections.map(c => c.id));
-  wrap.innerHTML = '';
-  collections.forEach(col => {
-    const cnt = items.filter(it => it.col === col.id).length;
-    const row = document.createElement('label');
-    row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--black);cursor:pointer;background:var(--white)';
-    row.innerHTML = `
-      <input type="checkbox" checked data-cid="${col.id}" style="width:16px;height:16px;accent-color:var(--black);cursor:pointer">
-      <span style="font-size:16px">${col.emoji}</span>
-      <span style="font-family:var(--cd);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;flex:1">${col.name}</span>
-      <span style="font-family:var(--cd);font-size:10px;color:var(--gray-dark)">${cnt}개</span>`;
-    row.querySelector('input').addEventListener('change', e => {
-      const cid = parseInt(e.target.dataset.cid);
-      if (e.target.checked) exportSelectedIds.add(cid);
-      else exportSelectedIds.delete(cid);
-    });
-    wrap.appendChild(row);
-  });
-
-  // Stats
-  const totalItems = items.length;
-  const totalPhotos = items.filter(it => it.photo).length;
-  const approxKB = Math.round(items.reduce((s, it) => s + (it.photo ? it.photo.length * 0.75 : 0), 0) / 1024);
-  document.getElementById('backup-stats').innerHTML =
-    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--black);border:1px solid var(--black)">
-      <div style="background:var(--white);padding:10px 12px"><div style="font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-dark);margin-bottom:3px">컬렉션</div><div style="font-family:var(--cd);font-size:22px;font-weight:900">${collections.length}</div></div>
-      <div style="background:var(--white);padding:10px 12px"><div style="font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-dark);margin-bottom:3px">오브젝트</div><div style="font-family:var(--cd);font-size:22px;font-weight:900">${totalItems}</div></div>
-      <div style="background:var(--white);padding:10px 12px"><div style="font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-dark);margin-bottom:3px">사진</div><div style="font-family:var(--cd);font-size:22px;font-weight:900">${totalPhotos}</div></div>
-      <div style="background:var(--white);padding:10px 12px"><div style="font-family:var(--cd);font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-dark);margin-bottom:3px">예상 용량</div><div style="font-family:var(--cd);font-size:22px;font-weight:900">${approxKB > 1024 ? (approxKB/1024).toFixed(1)+'MB' : approxKB+'KB'}</div></div>
-    </div>
-    <div style="font-size:11px;color:var(--gray-dark);margin-top:8px;line-height:1.6">마지막 백업: ${localStorage.getItem('lastBackup') || '없음'}</div>`;
-
-  openPanel('panel-backup');
-}
-
-function buildBackupPayload(colIds) {
-  return {
-    version: 1,
-    app: 'COLLECTORY',
-    exportedAt: new Date().toISOString(),
-    collections: collections.filter(c => colIds.has(c.id)),
-    items: items.filter(it => colIds.has(it.col)),
-  };
-}
-
-function downloadJSON(payload, filename) {
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
-function exportAll() {
-  const payload = buildBackupPayload(new Set(collections.map(c => c.id)));
-  const now = new Date();
-  const stamp = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
-  downloadJSON(payload, `collectory_backup_${stamp}.json`);
-  const ts = now.toLocaleDateString('ko-KR') + ' ' + now.toLocaleTimeString('ko-KR', {hour:'2-digit',minute:'2-digit'});
-  localStorage.setItem('lastBackup', ts);
-  showToast('백업 저장 완료');
-}
-
-function exportSelected() {
-  if (exportSelectedIds.size === 0) { showToast('컬렉션을 선택해주세요'); return; }
-  const payload = buildBackupPayload(exportSelectedIds);
-  const now = new Date();
-  const stamp = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
-  downloadJSON(payload, `collectory_partial_${stamp}.json`);
-  showToast('선택 백업 저장 완료');
-}
-
-async function importBackup(inp) {
-  const file = inp.files[0];
-  if (!file) return;
-  const st = document.getElementById('import-status');
-  st.textContent = '파일 읽는 중...';
-  try {
-    const payload = JSON.parse(await file.text());
-    if (payload.app !== 'COLLECTORY' || !payload.collections || !payload.items) {
-      st.textContent = '올바른 COLLECTORY 백업 파일이 아닙니다'; return;
-    }
-    const result = await applyImportPayload(payload);
-    st.style.color = '#1D9E75';
-    st.textContent = `완료 — 컬렉션 ${result.addedCols}개, 오브젝트 ${result.addedItems}개 추가 (중복 ${result.skipped}개 건너뜀)`;
-    inp.value = '';
-    renderAll();
-    openBackupPanel();
-  } catch(e) {
-    st.style.color = '#E24B4A';
-    st.textContent = '파일을 읽을 수 없습니다: ' + e.message;
-  }
-}
-
-async function applyImportPayload(payload) {
-  let addedCols = 0, addedItems = 0, skipped = 0;
-  const colIdMap = {};
-  for (const col of payload.collections) {
-    const oldId = col.id;
-    const existing = collections.find(c => c.name === col.name && c.emoji === col.emoji);
-    if (existing) { colIdMap[oldId] = existing.id; }
-    else {
-      const newCol = { name: col.name, emoji: col.emoji, bg: col.bg || '#E8E0D0' };
-      const newId = await dbAdd('collections', newCol);
-      collections.push({ ...newCol, id: newId });
-      colIdMap[oldId] = newId;
-      addedCols++;
-    }
-  }
-  for (const item of payload.items) {
-    const newColId = colIdMap[item.col];
-    if (!newColId) { skipped++; continue; }
-    const dup = items.find(it => it.col === newColId && it.date === item.date && it.loc === item.loc && it.msg === item.msg);
-    if (dup) { skipped++; continue; }
-    const newItem = { ...item, col: newColId };
-    delete newItem.id;
-    const newId = await dbAdd('items', newItem);
-    items.push({ ...newItem, id: newId });
-    addedItems++;
-  }
-  renderAll();
-  showToast(`복원 완료 — ${addedItems}개 추가`);
-  return { addedCols, addedItems, skipped };
-}
-
-// Auto-backup reminder
-function checkAutoBackupReminder() {
-  // Auto Drive backup on launch if enabled
-  if (localStorage.getItem('gd_auto_backup') === '1' && gdToken) {
-    gdBackupNow();
-    return;
-  }
-  const last = localStorage.getItem('lastBackup');
-  if (!last) return;
-  const daysSince = Math.floor((Date.now() - new Date(last)) / (1000*60*60*24));
-  if (daysSince >= 7) showToast('백업한 지 ' + daysSince + '일 됐어요 — 백업 탭에서 저장해두세요');
-}
-
-init().then(() => { setTimeout(checkAutoBackupReminder, 3000); });
-
-
+init();
 </script>
 </body>
 </html>
